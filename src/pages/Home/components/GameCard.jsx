@@ -17,7 +17,7 @@ const GameCard = ({game, home, away}) => {
   return(
     <Link 
       className={`game-card-container ${game.gameStatus !== 1 ? "live" : ""}`}
-      to={`/game/${game.gameId}`}
+      to={`/game/${away.teamTricode.toLowerCase()}-vs-${home.teamTricode.toLowerCase()}-${game.gameId}/${game.gameStatus}`}
     >
       {/* HOME TEAM  */}
       <div className="team-info-wrapper">
