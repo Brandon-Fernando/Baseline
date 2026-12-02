@@ -51,6 +51,8 @@ const GameContent = ({gameId}) => {
 
   const homeTeam = game.homeTeam.teamName;
   const awayTeam = game.awayTeam.teamName;
+
+  console.log(game)
   
   const options = [homeTeam, awayTeam, "Play By Play", "Team Comparison"];
   const activeOption = selectedOption ?? homeTeam;

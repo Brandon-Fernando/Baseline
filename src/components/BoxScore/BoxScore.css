@@ -261,7 +261,7 @@
     black calc(100% + 3rem),
     transparent 100%
   ); */
-  gap: 0.5rem;
+  gap: 0.7rem;
   font-family: "Rota-Bold";
   font-size: 10px;
   color: #d9d9d9;
@@ -283,6 +283,11 @@
   pointer-events: none;
 }
 
+.player-headshot-wrapper{
+  position: relative;
+  display: flex;
+}
+
 .player-headshot{
   width: 2.5rem;
   height: 2.5rem;
@@ -293,7 +298,31 @@
   overflow: hidden;
   justify-content: center;
   flex-shrink: 0;
+}
 
+.player-position, .player-num{
+  position: absolute;
+  background-color: #717171c4;
+  border-radius: 50px;
+  width: 1rem;
+  height: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 2px;
+  font-size: 6px;
+  /* backdrop-filter: 10; */
+  backdrop-filter: blur(1px);
+}
+
+.player-position{
+  left: -4px;
+  bottom: -4px;
+}
+
+.player-num{
+  right: -4px;
+  bottom: -4px;
 }
 
 .player-name {

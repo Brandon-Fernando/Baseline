@@ -1,4 +1,5 @@
 import { PLAYER_STAT_KEY } from "../../data/player";
+import PlayerPosition from "./PlayerPosition";
 
 function PlayerHeadshot({ playerId, name }) {
   return (
@@ -10,6 +11,9 @@ function PlayerHeadshot({ playerId, name }) {
     />
   );
 }
+
+
+
 
 const PlayerBoxScore = ({homeTeam, type}) => {
 
@@ -31,9 +35,21 @@ const PlayerBoxScore = ({homeTeam, type}) => {
         {players.map((player) => (
           <div className="player-stats-wrapper" key={player}>
             <div className="player-headshot-name">
-              <div className="player-headshot">
-                <PlayerHeadshot playerId={player.personId}/>
+              <div className="player-headshot-wrapper">
+                <div className="player-headshot">
+                  <PlayerHeadshot playerId={player.personId}/>
+                </div>
+
+                <div className="player-position">
+                  <PlayerPosition playerId={player.personId} />
+                </div>
+                
+
+                <div className="player-num">
+                  #{player.jerseyNum}
+                </div>
               </div>
+              
               <span className="player-name">{player.nameI}</span>
             </div>
 

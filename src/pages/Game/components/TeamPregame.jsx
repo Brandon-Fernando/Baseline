@@ -9,6 +9,7 @@ const TeamPregame = ({teamID}) => {
       try{
         const response = await fetch(
           `/nba-stats/stats/commonteamroster?LeagueID=&Season=2026-27&TeamID=${teamID}`,
+          // `/nba-stats/stats/playercareerstats?LeagueID=00&PlayerID=1629018&PerMode=PerGame`,          
           { signal: controller.signal }
         );
 
@@ -18,7 +19,8 @@ const TeamPregame = ({teamID}) => {
 
         const data = await response.json();
 
-        console.log(data)
+        console.log(data);
+        
 
 
       } catch (error) {
