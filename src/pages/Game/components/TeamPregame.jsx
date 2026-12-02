@@ -3,6 +3,7 @@ import TeamScore from "../../../components/BoxScore/TeamScore";
 import { motion } from "framer-motion";
 import { rosterOptions } from "../../../animations/animations";
 import Roster from "../../../components/Roster/Roster";
+import RosterStats from "../../../components/Roster/RosterStats";
 
 const ROSTER_OPTION = ["Roster", "Stats"];
 
@@ -93,6 +94,10 @@ const TeamPregame = ({teamID}) => {
       {/* ROSTER  */}
       {rosterOption === "Roster" && (
         <Roster players={players}/>
+      )}
+
+      {rosterOption === "Stats" && (
+        <RosterStats players={players}/>
       )}
     </div>
   )
