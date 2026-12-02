@@ -1,6 +1,15 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import TeamScore from "../../../components/BoxScore/TeamScore";
+import { motion } from "framer-motion";
+import { rosterOptions } from "../../../animations/animations";
+import Roster from "../../../components/Roster/Roster";
+
+const ROSTER_OPTION = ["Roster", "Stats"];
 
 const TeamPregame = ({teamID}) => {
+  const [players, setPlayers] = useState([]);
+  const [rosterOption, setRosterOption] = useState(ROSTER_OPTION[0]);
+
 
   useEffect(() => {
     const controller = new AbortController();
@@ -19,7 +28,31 @@ const TeamPregame = ({teamID}) => {
 
         const data = await response.json();
 
-        console.log(data);
+        const roster = data.resultSets.find(
+          (resultSet) => resultSet.name === "CommonTeamRoster"
+        );
+
+        if (!roster) {
+          throw new Error("CommonTeamRoster is missing from the response");
+        }
+
+        const { headers, rowSet } = roster;
+        const nameIndex = headers.indexOf("PLAYER");
+        const playerIdIndex = headers.indexOf("PLAYER_ID");
+        const heightIndex = headers.indexOf("HEIGHT");
+        const weightIndex = headers.indexOf("WEIGHT");
+        const jerseyNumberIndex = headers.indexOf("NUM");
+
+        const players = rowSet.map((row) => ({
+          name: row[nameIndex],
+          playerId: row[playerIdIndex],
+          height: row[heightIndex],
+          weight: row[weightIndex],
+          jerseyNumber: row[jerseyNumberIndex],
+        }));
+
+        // console.log(players);
+        setPlayers(players)
         
 
 
@@ -37,10 +70,35 @@ const TeamPregame = ({teamID}) => {
   }, [teamID])
 
   return(
-    <div>
+    <div className="pregame-container">
+      {/* MAIN TITLE  */}
 
+      <TeamScore />
+
+      {/* ROSTER / STATS   */}
+      <div className="roster-stats">
+        {ROSTER_OPTION.map((option) => (
+          <motion.span 
+            key={option}
+            onClick={() => setRosterOption(option)}
+            variants={rosterOptions}
+            initial={false}
+            animate={option === rosterOption ? "active" : "inactive"}
+          > 
+            {option}
+          </motion.span>
+        ))}
+      </div>
+
+      {/* ROSTER  */}
+      {rosterOption === "Roster" && (
+        <Roster players={players}/>
+      )}
     </div>
   )
 }
 
 export default TeamPregame;
+
+
+//get the team common stats (can get name, position, player id) -> using player id get stats (playercareerstats)

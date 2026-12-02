@@ -173,3 +173,18 @@
   font-family: "Rota-Bold";
   color: #d9d9d9;
 }
+
+
+
+/* ===== PREGAME =====  */
+.pregame-container{
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.roster-stats{
+  display: flex;
+  gap: 1rem;
+  font-family: "Rota-Bold";
+}

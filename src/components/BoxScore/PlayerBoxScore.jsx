@@ -1,12 +1,12 @@
 import { PLAYER_STAT_KEY } from "../../data/player";
 import PlayerPosition from "./PlayerPosition";
 
-function PlayerHeadshot({ playerId, name }) {
+export function PlayerHeadshot({ playerId, name, width }) {
   return (
     <img
       src={`https://cdn.nba.com/headshots/nba/latest/1040x760/${playerId}.png`}
       alt={name}
-      width={46}
+      width={width}
       style={{ objectFit: "cover" }}
     />
   );
@@ -37,7 +37,7 @@ const PlayerBoxScore = ({homeTeam, type}) => {
             <div className="player-headshot-name">
               <div className="player-headshot-wrapper">
                 <div className="player-headshot">
-                  <PlayerHeadshot playerId={player.personId}/>
+                  <PlayerHeadshot playerId={player.personId} width={46}/>
                 </div>
 
                 <div className="player-position">

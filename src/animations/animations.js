@@ -102,4 +102,12 @@ export const calendarButtons = {
 }
 
 
-// TOGGLE BUTTONS
+// TOGGLE ROSTER
+export const rosterOptions = {
+  inactive: {
+    color: "#4B4B4B"
+  }, 
+  active: {
+    color: "#ffffff"
+  }
+}
