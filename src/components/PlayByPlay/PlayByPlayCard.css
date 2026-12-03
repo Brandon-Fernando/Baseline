@@ -15,15 +15,46 @@
   
 }
 
+.posted-on{
+  margin-left: auto;
+  font-family: "Rota-Bold";
+  color: #9d9d9d;
+  font-size: 8px;
+}
+
 .pbp-description-wrapper{
   height: 4rem;
-  border: 1px solid red;
   display: flex;
   align-items: center;
+  gap: 1rem;
+}
+
+.pbp-img{
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50px;
+  background-color: #464646;
 }
 
 .pbp-desc{
   display: flex;
   flex-direction: column;
+  font-family: "Rota-Extra-Bold";
+  gap: 3px;
+}
+
+.pbp-desc-main{
+  color: #d9d9d9;
+  font-size: 11px;
+}
+
+.pbp-desc-sub{
+  color: #9d9d9d;
+  font-size: 10px;
+  font-family: "Rota-Bold";
+}
+
+.pbp-score{
+  margin-left: auto;
 }
 

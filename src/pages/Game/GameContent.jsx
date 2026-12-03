@@ -92,7 +92,12 @@ const GameContent = ({gameId}) => {
       )}
 
       {activeOption === "Play By Play" && (
-        <PlayByPlay gameId={gameId} isLive={game.gameStatus === 2}/>
+        <PlayByPlay 
+          gameId={gameId} 
+          isLive={game.gameStatus === 2}
+          home={game.homeTeam} 
+          away={game.awayTeam} 
+        />
       )}
 
     </div>
