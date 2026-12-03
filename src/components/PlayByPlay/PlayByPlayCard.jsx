@@ -8,7 +8,25 @@ const PlayByPlayCard = () => {
       {temp.map((temp) => (
         <div className="pbp-card">
           {/* POSTED ON  */}
-          
+          <span>1m ago</span>
+
+          {/* IMAGE / DESCRIPTION  */}
+          <div className="pbp-description-wrapper">
+            <div className="pbp-img">
+
+            </div>
+
+            <div className="pbp-desc">
+              <span>Description</span>
+
+              <span>LeBron James • 10 pts</span>
+            </div>
+          </div>
+
+          {/* SCORE / QTR  */}
+          <div className="pbp-score">
+            
+          </div>
         </div>
       ))}
     </div>

@@ -1,0 +1,12 @@
+
+.pbp-cards{
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.pbp-card{
+  background-color: #3A3A3A;
+  border-radius: 30px;
+  height: 7rem;
+}
