@@ -22,7 +22,11 @@ const Pregame = ({
 
   const [selectedOption, setOption] = useState(null);
   const options = [homeTeam?.name, awayTeam?.name, "Team Comparison"];
-  const activeOption = selectedOption ?? homeTeam;
+  const activeOption = selectedOption ?? homeTeam.name;
+
+  console.log(activeOption)
+
+  // console.log(homeTeam)
 
   return(
     <div className="game-container">
@@ -34,8 +38,12 @@ const Pregame = ({
         setOption={setOption}
       />
 
-      {activeOption === homeTeam && (
+      {activeOption === homeTeam.name && (
         <TeamPregame teamID={homeTeamId}/>
+      )}
+      
+      {activeOption === awayTeam.name && (
+        <TeamPregame teamID={awayTeamId}/>
       )}
 
 

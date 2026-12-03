@@ -289,8 +289,8 @@
 }
 
 .player-headshot{
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 3.5rem;
+  height: 3.5rem;
   border-radius: 50px;
   background-color: rgba(157, 157, 157, 0.12);
   display: flex;
@@ -304,13 +304,13 @@
   position: absolute;
   background-color: #717171c4;
   border-radius: 50px;
-  width: 1rem;
-  height: 1rem;
+  width: 1.2rem;
+  height: 1.2rem;
   display: flex;
   align-items: center;
   justify-content: center;
   padding-top: 2px;
-  font-size: 6px;
+  font-size: 8px;
   /* backdrop-filter: 10; */
   backdrop-filter: blur(1px);
 }

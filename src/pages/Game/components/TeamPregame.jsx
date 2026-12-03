@@ -97,7 +97,7 @@ const TeamPregame = ({teamID}) => {
       )}
 
       {rosterOption === "Stats" && (
-        <RosterStats players={players}/>
+        <RosterStats players={players} teamId={teamID}/>
       )}
     </div>
   )

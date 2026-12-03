@@ -52,3 +52,54 @@ export const PLAYER_STAT_KEY = [
   { key: "reboundsOffensive", label: "OREB" },
   { key: "reboundsDefensive", label: "DREB" },
 ];
+
+export const teamPregameData = 
+  ["pts", "reb", "ast", "stl", "blk", "tov", "min", "fg%", "3fg%", "3pm", "ft%"]
+
+
+export const ROSTER_STAT_KEY = [
+  {
+    key: "PTS", 
+    label: "PTS", 
+  }, 
+  {
+    key: "REB", 
+    label: "REB"
+  }, 
+  {
+    key: "AST", 
+    label: "AST"
+  }, 
+  {
+    key: "STL", 
+    label: "STL"
+  }, 
+  {
+    key: "BLK", 
+    label: "BLK"
+  }, 
+  {
+    key: "TOV", 
+    label: "TOV"
+  }, 
+  {
+    key: "MIN", 
+    label: "MIN"
+  }, 
+  {
+    key: "FG_PCT", 
+    label: "FG%"
+  }, 
+  {
+    key: "FG3_PCT", 
+    label: "3FG%"
+  }, 
+  {
+    key: "FG3M", 
+    label: "3PM"
+  }, 
+  {
+    key: "FT_PCT", 
+    label: "FT%"
+  }
+]

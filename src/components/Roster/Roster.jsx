@@ -3,7 +3,7 @@ import "./Roster.css"
 
 const Roster = ({players}) => {
 
-  console.log(players)
+  // console.log(players)
   return(
     <div className="roster-container">
       {players.map((player, index) => {

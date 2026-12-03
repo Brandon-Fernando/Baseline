@@ -10,7 +10,10 @@ const TeamScore = () => {
       </div>
 
       {teamBoxScoreData.map((data) => (
-        <div className="team-data">
+        <div 
+          className="team-data"
+          key={data}
+        >
           
         </div>
       ))}

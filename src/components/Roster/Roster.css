@@ -120,47 +120,6 @@
   color: #d9d9d9;
 }
 
-.player-headshot-wrapper {
-  position: relative;
-  display: flex;
-  background-color: #373737;
-}
-
-.player-headshot {
-  display: flex;
-  flex-shrink: 0;
-  align-items: flex-end;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  overflow: hidden;
-  border-radius: 50px;
-  background-color: rgba(157, 157, 157, 0.12);
-}
-
-.player-position,
-.player-num {
-  position: absolute;
-  bottom: -4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1rem;
-  height: 1rem;
-  padding-top: 2px;
-  border-radius: 50%;
-  background-color: #717171c4;
-  font-size: 6px;
-  backdrop-filter: blur(1px);
-}
-
-.player-position {
-  left: -4px;
-}
-
-.player-num {
-  right: -4px;
-}
 
 .player-name {
   display: block;
@@ -181,7 +140,7 @@
 
 .roster-stat-name {
   position: sticky;
-  left: var(--headshot-width);
+  left: 5rem;
   z-index: 1;
   align-self: flex-start;
   padding-inline-start: 0.5rem;
