@@ -4,18 +4,19 @@ import "./Layout.css";
 
 const Layout = () => (
   <div className="layout">
-  <Header />
+    <div className="sticky-header">
+      <Header />
+      <div className="header-fade" aria-hidden="true" />
+    </div>
 
-  <div className="page-area">
-    <main className="page-scroll">
-      <div className="page-content">
-        <Outlet />
-      </div>
-    </main>
-
-    <div className="header-fade" aria-hidden="true" />
+    <div className="page-area">
+      <main className="page-scroll">
+        <div className="page-content">
+          <Outlet />
+        </div>
+      </main>
+    </div>
   </div>
-</div>
 );
 
 export default Layout;

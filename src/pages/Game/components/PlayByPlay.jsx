@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import PlayByPlayCard from "../../../components/PlayByPlay/PlayByPlayCard";
+import { motion } from "framer-motion";
+import { rosterOptions } from "../../../animations/animations";
 
 
 const PlayByPlay = ({gameId, isLive}) => {
@@ -49,9 +51,26 @@ const PlayByPlay = ({gameId, isLive}) => {
   }, [gameId, isLive]);
 
   console.log(playByPlay)
+  const pbpOptions = ["Recent Plays", "Scoring Plays", "All Plays"]
+  const [option, setOption] = useState(pbpOptions[0]);
 
   return(
     <div className="pbp-container">
+      <div className="pbp-header">
+        <div className="pbp-options">
+          {pbpOptions.map((opt) => (
+            <motion.span
+              variants={rosterOptions}
+              initial="false"
+              animate={opt === option ? "active" : "inactive"}
+              onClick={() => setOption(opt)}
+              whileTap={{scale: 0.9}}
+            >
+              {opt}
+            </motion.span>
+          ))}
+        </div>
+      </div>
 
       <PlayByPlayCard />
     </div>

@@ -1,38 +1,46 @@
 .layout {
-  height: 100dvh;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr); /* add this */
-  overflow: hidden;
+  --header-height: 5rem; /* Set this to your header's actual height. */
+
+  min-height: 100dvh;
+  padding-top: var(--header-height);
+  box-sizing: border-box;
+  
 }
 
+.sticky-header {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  min-height: var(--header-height);
+  z-index: 20;
+  background: var(--court-color) var(--court-image)
+    right top / var(--court-size) no-repeat;
+}
+
+.page-scroll {
+  height: auto;
+  overflow: visible;
+}
 .page-area {
   position: relative;
   min-height: 0;
   min-width: 0; 
 }
 
-.page-scroll {
-  height: 100%;
-  overflow-y: auto;
-  background: transparent;
-
-  /* The scroll container must not be masked. */
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
 .page-content {
   padding: 3rem 1rem 1rem;
   box-sizing: border-box;
+  padding-bottom: calc(1rem + env(save-area-inset-bottom));
+  
 }
 
 .header-fade {
   position: absolute;
-  top: -1px;
+  top: calc(var(--header-height));
   left: 0;
   right: 0;
-  height: 4rem;
+  height: 3rem;
   z-index: 10;
   pointer-events: none;
 

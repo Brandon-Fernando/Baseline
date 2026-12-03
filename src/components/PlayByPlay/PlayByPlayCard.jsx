@@ -25,7 +25,7 @@ const PlayByPlayCard = () => {
 
           {/* SCORE / QTR  */}
           <div className="pbp-score">
-            
+            10
           </div>
         </div>
       ))}
