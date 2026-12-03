@@ -3,6 +3,8 @@ import Score from "./components/Score";
 import ToggleBar from "./components/ToggleBar";
 import TeamBoxScore from "./components/TeamBoxScore";
 import { useState, useEffect } from "react";
+import GameCard from "../../components/FavoriteGame/GameCard";
+import PlayByPlay from "./components/PlayByPlay";
 
 const GameContent = ({gameId}) => {
   
@@ -14,6 +16,7 @@ const GameContent = ({gameId}) => {
 
   useEffect(() => {
     const controller = new AbortController();
+    let timeoutId;
 
     async function loadGame() {
       try {
@@ -32,18 +35,28 @@ const GameContent = ({gameId}) => {
           throw new Error("The response is missing game data.");
         }
 
-        setGame(data.game);
+        if (!controller.signal.aborted) {
+          setGame(data.game);
+          setError(null);
+        }
       } catch (error) {
         if (!controller.signal.aborted) {
           console.error(error);
           setError("Could not load this game.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          timeoutId = setTimeout(loadGame, 15_000);
         }
       }
     }
 
     loadGame();
 
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      clearTimeout(timeoutId);
+    };
   }, [gameId]);
 
   if (error) return <p role="alert">{error}</p>;
@@ -52,13 +65,17 @@ const GameContent = ({gameId}) => {
   const homeTeam = game.homeTeam.teamName;
   const awayTeam = game.awayTeam.teamName;
 
-  console.log(game)
   
   const options = [homeTeam, awayTeam, "Play By Play", "Team Comparison"];
-  const activeOption = selectedOption ?? homeTeam;
+  // const activeOption = selectedOption ?? homeTeam;
+    const activeOption = selectedOption ?? "Play By Play";
+
+  console.log(game)
+
   return (
     <div className="game-container">
-      <Score />
+      {/* <Score game={game}/> */}
+      <GameCard game={game}/>
 
       <ToggleBar
         option={selectedOption ?? options[0]}
@@ -74,6 +91,9 @@ const GameContent = ({gameId}) => {
         <TeamBoxScore game={game} team={game.awayTeam}/>
       )}
 
+      {activeOption === "Play By Play" && (
+        <PlayByPlay gameId={gameId} isLive={game.gameStatus === 2}/>
+      )}
 
     </div>
   );

@@ -85,6 +85,7 @@ const ScoresPage = () => {
               game={game}
               home={game.homeTeam}
               away={game.awayTeam}
+              chosenDate={chosenDate}
             />
           ))}
         </div>

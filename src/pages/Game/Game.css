@@ -19,7 +19,7 @@
 
 /* GRADIENT BACKGROUND   */
 .score-card-gradient{
-  background: linear-gradient(to right, #98002E, #424242, #1A64B7);
+  background: linear-gradient(to right, var(--home-color), #424242, var(--away-color));
   width: 100%;
   position: absolute;
   inset: 0;
@@ -187,4 +187,5 @@
   display: flex;
   gap: 1rem;
   font-family: "Rota-Bold";
+  margin-top: 1rem;
 }

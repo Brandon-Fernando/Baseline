@@ -45,22 +45,22 @@ export async function getGameByDate(date) {
   const data = await response.json();
   const games = data.scoreboard?.games ?? [];
 
-  console.log("Scoreboard request:", {
-    time: new Date().toLocaleTimeString(),
-    status: response.status,
-    age: response.headers.get("age"),
-    lastModified: response.headers.get("last-modified"),
-    cacheControl: response.headers.get("cache-control"),
-  });
+  // console.log("Scoreboard request:", {
+  //   time: new Date().toLocaleTimeString(),
+  //   status: response.status,
+  //   age: response.headers.get("age"),
+  //   lastModified: response.headers.get("last-modified"),
+  //   cacheControl: response.headers.get("cache-control"),
+  // });
 
-  console.table(
-    games.map((game) => ({
-      gameId: game.gameId,
-      home: game.homeTeam.score,
-      away: game.awayTeam.score,
-      clock: game.gameClock,
-    }))
-  );
+  // console.table(
+  //   games.map((game) => ({
+  //     gameId: game.gameId,
+  //     home: game.homeTeam.score,
+  //     away: game.awayTeam.score,
+  //     clock: game.gameClock,
+  //   }))
+  // );
 
   return games;
 }

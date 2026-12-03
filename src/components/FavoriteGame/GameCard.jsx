@@ -2,7 +2,7 @@ import "./GameCard.css";
 import { teams } from "../../data/team";
 import { getGradient, formatImg, getGameLabel, formatGameDate, formatGameClock } from "../../pages/testGames";
 
-function getImg(team){
+export function getImg(team){
   const currentTeam = teams.find(
     (t) => String(t.id) === String(team.teamId)
   )
@@ -19,12 +19,14 @@ const GameCard = ({game}) => {
 
   const isScheduled = game.gameStatus === 1;
   const isLive = game.gameStatus !== 1;
+  const clock = formatGameClock(game.gameClock);
+  const isEnd = game.gameStatusText.startsWith("End");
 
   const ScheduledGame = () => {
     return(
       <>
         <div className="date-qtr">
-          <span className="card-subtitle">{formatGameDate(game.gameDateEst)}</span>
+          <span className="card-subtitle">{formatGameDate(game.gameDateEst ? game.gameDateEst : game.gameEt)}</span>
           
           <span className="card-title">{game.gameStatusText}</span>
         </div>
@@ -38,11 +40,9 @@ const GameCard = ({game}) => {
         <div className={`date-qtr ${game.gameStatusText.startsWith("End") ? "end" : ""}`}>
           <span className="card-subtitle">{game.gameStatusText}</span>
 
-          {!game.gameStatusText.startsWith("End") && (
-            <span className="card-title">
-              {formatGameClock(game.gameClock)}
-            </span>
-          )}  
+          {!isEnd && clock !== "0:00" && (
+            <span className="card-title">{clock}</span>
+          )}
         </div>  
       </>
     )

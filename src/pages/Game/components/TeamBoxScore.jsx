@@ -9,9 +9,9 @@ const TeamBoxScore = ({game, team}) => {
   return(
     <div className="team-score-container">
       {/* MAIN TITLE  */}
-      <span className="team-main-title">Miami Heat</span>
+      {/* <span className="team-main-title">Miami Heat</span>
 
-      <TeamScore />
+      <TeamScore /> */}
 
       <span className="player-box-title">Starters</span>
 

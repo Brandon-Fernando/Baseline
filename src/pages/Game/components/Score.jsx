@@ -1,18 +1,31 @@
+import { getImg } from "../../../components/FavoriteGame/GameCard";
+import { getGradient } from "../../testGames";
 
 
-const Score = () => {
+const Score = ({game}) => {
+  const home = game.homeTeam;
+  const away = game.awayTeam;
+
+  const homeGradient = getGradient(home);
+  const awayGradient = getGradient(away);
+
+
+
   return (
     <div className="score-card-container">
-      <div className="score-card-gradient">
-        <img src="/NBA-Teams/miami_heat.png" alt="gradient-team" className="gradient-home-score" />
-        <img src="/NBA-Teams/golden_state_warriors.png" alt="gradient-team" className="gradient-away-score" />
+      <div 
+        className="score-card-gradient"
+        style={{ "--home-color": homeGradient, "--away-color": awayGradient}}
+      >
+        <img src={getImg(home)} alt="gradient-team" className="gradient-home-score" />
+        <img src={getImg(away)} alt="gradient-team" className="gradient-away-score" />
       </div>
 
       {/* HOME TEAM */}
       <div className="score-team">
         <div className="score-team-info">
           <span className="score-name">Heat</span>
-          <img src="/NBA-Teams/miami_heat.png" alt="gradient-team" className="score-img" />
+          <img src={getImg(home)} alt="gradient-team" className="score-img" />
 
         </div>
 
@@ -31,7 +44,7 @@ const Score = () => {
 
         <div className="score-team-info">
           <span className="score-name">Warriors</span>
-          <img src="/NBA-Teams/golden_state_warriors.png" alt="gradient-team" className="score-img" />
+          <img src={getImg(away)} alt="gradient-team" className="score-img" />
         </div>
       </div>
     </div>

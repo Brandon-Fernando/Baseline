@@ -5,7 +5,7 @@ import { rosterOptions } from "../../../animations/animations";
 import Roster from "../../../components/Roster/Roster";
 import RosterStats from "../../../components/Roster/RosterStats";
 
-const ROSTER_OPTION = ["Roster", "Stats"];
+const ROSTER_OPTION = ["Stats", "Roster"];
 
 const TeamPregame = ({teamID}) => {
   const [players, setPlayers] = useState([]);
@@ -74,7 +74,7 @@ const TeamPregame = ({teamID}) => {
     <div className="pregame-container">
       {/* MAIN TITLE  */}
 
-      <TeamScore />
+      {/* <TeamScore /> */}
 
       {/* ROSTER / STATS   */}
       <div className="roster-stats">

@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { teams } from "../../../data/team";
 import { formatGameClock } from "../../testGames";
 
-const GameCard = ({game, home, away}) => {
+const GameCard = ({game, home, away, chosenDate}) => {
 
   function getImg(team){
     const currentTeam = teams.find(
@@ -17,7 +17,8 @@ const GameCard = ({game, home, away}) => {
   return(
     <Link 
       className={`game-card-container ${game.gameStatus !== 1 ? "live" : ""}`}
-      to={`/game/${away.teamTricode.toLowerCase()}-vs-${home.teamTricode.toLowerCase()}-${game.gameId}/${game.gameStatus}`}
+      to={`/game/${away.teamTricode.toLowerCase()}-vs-${home.teamTricode.toLowerCase()}-${game.gameId}/${game.gameStatus}?date=${encodeURIComponent(chosenDate)}`}
+      state={{ game }}
     >
       {/* HOME TEAM  */}
       <div className="team-info-wrapper">

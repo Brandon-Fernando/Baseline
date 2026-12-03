@@ -325,13 +325,13 @@
   bottom: -4px;
 }
 
-.player-name {
+/* .player-name {
   display: block;
   max-width: 60px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
+} */
 
 .player-stats-wrapper {
   position: relative;
@@ -357,12 +357,13 @@
 .player-stat-value{
   display: flex;
   flex-direction: column;
-  width: 3rem;
+  width: 2.8rem;
   height: 100%;
-  align-items: center;
+  /* align-items: center; */
   text-transform: uppercase;
   gap: 2px;
   justify-content: center;
+  padding-left: 1rem;
 }
 
 .stat-label{
@@ -374,6 +375,7 @@
 .stat-val{
   color: #d9d9d9;
   font-family: "Rota-Extra-Bold";
-  font-size: 12px;
+  font-size: 14px;
   line-height: 1;
+  /* border: 1px solid red; */
 }

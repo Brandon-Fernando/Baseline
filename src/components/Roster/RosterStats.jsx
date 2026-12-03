@@ -1,117 +1,44 @@
-// import PlayerPosition from "../BoxScore/PlayerPosition";
-// import { PlayerHeadshot } from "../BoxScore/PlayerBoxScore";
-// import "./Roster.css";
-// const RosterStats = ({players}) => {
-//   const temp = [1, 2, 3,2 ,1, 3, 4, 542,2, 3, 42, 43, 4523, 3, 4, 3,34, 4, 2, 4];
-
-//   return(
-//     <div className="roster-stats-container">
-//       <div className="roster-scroll">
-//         {players.map((player) => (
-//           <div className="roster-stat-wrapper">
-//             {/* HEADSHOT  */}
-//             <div className="roster-stat-headshot">
-//               <div className="player-headshot-wrapper">
-//                 <div className="player-headshot">
-//                   <PlayerHeadshot playerId={player.playerId} width={46}/>
-//                 </div>
-
-//                 <div className="player-position">
-//                   <PlayerPosition playerId={player.playerId} />
-//                 </div>
-                
-
-//                 <div className="player-num">
-//                   #{player.jerseyNumber}
-//                 </div>
-//               </div>
-
-              
-//             </div>
-
-//             {/* NAME  */}
-//             <div className="roster-stat-name">
-//                 <span>{player.name}</span>
-//               </div>
-
-//             <div className="roster-player-stats">
-//               {temp.map((tem) => (
-//                 <div className="player-stat-value">
-//                   <span className="stat-label">PTS</span>
-//                   <span className="stat-val">67</span>
-//                 </div>
-//               ))}
-//             </div>
-//           </div>
-//         ))}
-//       </div>
-//     </div>
-//   )
-// }
-
-// export default RosterStats;
-
-// import PlayerPosition from "../BoxScore/PlayerPosition";
-// import { PlayerHeadshot } from "../BoxScore/PlayerBoxScore";
-// import "./Roster.css";
-// import RosterPlayerStats from "./RosterPlayerStats";
-// import { ROSTER_STAT_KEY } from "../../data/player";
-
-// const RosterStats = ({ players }) => {
-  
-
-//   return (
-//     <div className="roster-stats-container">
-//       {/* SCROLL CONTAINER  */}
-//       <div className="roster-scroll">
-//         <div className="roster-rows">
-//           {players.map((player) => (
-//             <div className="roster-stat-wrapper" key={player.playerId}>
-//               {/* HEADSHOT INFO  */}
-//               <div className="roster-stat-headshot">
-//                 <div className="player-headshot-wrapper">
-//                   <div className="player-headshot">
-//                     <PlayerHeadshot playerId={player.playerId} width={70} />
-//                   </div>
-
-//                   <div className="player-position">
-//                     <PlayerPosition playerId={player.playerId} />
-//                   </div>
-
-//                   <div className="player-num">#{player.jerseyNumber}</div>
-//                 </div>
-//               </div>
-              
-//               {/* NAME / STATS  */}
-//               <div className="roster-stat-body">
-//                 <div className="roster-stat-name">{player.name}</div>
-
-//                 <div className="roster-player-stats">
-//                   {ROSTER_STAT_KEY.map((stat, index) => (
-//                     <div className="player-stat-value" key={index}>
-//                       <span className="stat-label">{stat.label}</span>
-//                       <RosterPlayerStats playerId={player.playerId} keys={stat.key}/>
-//                     </div>
-//                   ))}
-//                 </div>
-//               </div>
-//             </div>
-//           ))}
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default RosterStats;
-
 import { useEffect, useState } from "react";
 import PlayerPosition from "../BoxScore/PlayerPosition";
 import { PlayerHeadshot } from "../BoxScore/PlayerBoxScore";
 import { ROSTER_STAT_KEY } from "../../data/player";
 import "./Roster.css";
+import { motion } from "framer-motion";
+import { rosterOptions, springScale } from "../../animations/animations";
 
-async function getTeamPlayerAverages(teamId, season, signal) {
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const MAX_CACHED_TEAMS = 60;
+const averagesCache = new Map();
+const pendingRequests = new Map();
+
+function getTeamPlayerAverages(teamId, season, requestKey) {
+  const cached = averagesCache.get(requestKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return Promise.resolve(cached.statsByPlayerId);
+  }
+  averagesCache.delete(requestKey);
+
+  const pending = pendingRequests.get(requestKey);
+  if (pending) return pending;
+
+  const request = fetchTeamPlayerAverages(teamId, season)
+    .then((statsByPlayerId) => {
+      averagesCache.set(requestKey, {
+        statsByPlayerId,
+        expiresAt: Date.now() + CACHE_TTL_MS,
+      });
+      if (averagesCache.size > MAX_CACHED_TEAMS) {
+        averagesCache.delete(averagesCache.keys().next().value);
+      }
+      return statsByPlayerId;
+    })
+    .finally(() => pendingRequests.delete(requestKey));
+
+  pendingRequests.set(requestKey, request);
+  return request;
+}
+
+async function fetchTeamPlayerAverages(teamId, season) {
   const params = new URLSearchParams({
     LeagueID: "00",
     TeamID: String(teamId),
@@ -130,7 +57,7 @@ async function getTeamPlayerAverages(teamId, season, signal) {
 
   const response = await fetch(
     `/nba-stats/stats/leaguedashplayerstats?${params}`,
-    { signal },
+    { signal: AbortSignal.timeout(20_000) },
   );
 
   if (!response.ok) {
@@ -141,8 +68,6 @@ async function getTeamPlayerAverages(teamId, season, signal) {
   const stats = data.resultSets?.find(
     (set) => set.name === "LeagueDashPlayerStats",
   );
-
-  console.log(data)
 
   if (!Array.isArray(stats?.headers) || !Array.isArray(stats?.rowSet)) {
     throw new Error("NBA Stats returned an unexpected response.");
@@ -172,83 +97,154 @@ export default function RosterStats({
 }) {
   const [result, setResult] = useState(null);
   const hasTeam = teamId != null && teamId !== "";
-  const requestKey = `${teamId}:${season}`;
+  const requestKey = JSON.stringify([String(teamId), season]);
 
   useEffect(() => {
     if (!hasTeam) return;
 
-    const controller = new AbortController();
+    let active = true;
 
-    getTeamPlayerAverages(teamId, season, controller.signal)
+    getTeamPlayerAverages(teamId, season, requestKey)
       .then((statsByPlayerId) => {
-        if (!controller.signal.aborted) {
+        if (active) {
           setResult({ requestKey, statsByPlayerId });
         }
       })
       .catch((error) => {
-        if (!controller.signal.aborted) {
-          setResult({ requestKey, error: error.message });
+        if (active) {
+          setResult({
+            requestKey,
+            error: error.name === "TimeoutError"
+              ? "Loading player averages timed out."
+              : error.message,
+          });
         }
       });
 
-    return () => controller.abort();
+    return () => {
+      active = false;
+    };
   }, [hasTeam, teamId, season, requestKey]);
 
   const currentResult = result?.requestKey === requestKey ? result : null;
-
+  const isLoading = hasTeam && !currentResult;
   const statsByPlayerId = currentResult?.statsByPlayerId;
 
+
+  // FILTER
+  const [sort, setSort] = useState({ label: "PTS", direction: "desc" });
+
+  function handleStatClick(label) {
+    setSort((current) => ({
+      label,
+      direction:
+        current.label === label && current.direction === "desc"
+          ? "asc"
+          : "desc",
+    }));
+  }
+
   const sortedPlayers = [...players].sort((a, b) => {
-    const aPoints = statsByPlayerId?.get(String(a.playerId))?.PTS ?? -Infinity;
-    const bPoints = statsByPlayerId?.get(String(b.playerId))?.PTS ?? -Infinity;
+    const aValue = statsByPlayerId?.get(String(a.playerId))?.[sort.label];
+    const bValue = statsByPlayerId?.get(String(b.playerId))?.[sort.label];
 
-    return aPoints === bPoints ? 0 : bPoints - aPoints;
+    // Keep players with missing stats at the bottom in either direction.
+    if (aValue == null) return bValue == null ? 0 : 1;
+    if (bValue == null) return -1;
+
+    return sort.direction === "desc" ? bValue - aValue : aValue - bValue;
   });
+
+
   return (
-    <div className="roster-stats-container">
-      {hasTeam && !currentResult && (
-        <p role="status">Loading player averages…</p>
-      )}
-      {currentResult?.error && <p role="alert">{currentResult.error}</p>}
 
-      <div className="roster-scroll">
-        <div className="roster-rows">
-          {sortedPlayers.map((player) => {
-            const stats = currentResult?.statsByPlayerId?.get(
-              String(player.playerId),
-            );
+    <div className="stat-filter-card-container">
 
-            return (
-              <div className="roster-stat-wrapper" key={player.playerId}>
-                <div className="roster-stat-headshot">
-                  <div className="player-headshot-wrapper">
-                    <div className="player-headshot">
-                      <PlayerHeadshot playerId={player.playerId} width={70} />
-                    </div>
-                    <div className="player-position">
-                      <PlayerPosition playerId={player.playerId} />
-                    </div>
-                    <div className="player-num">#{player.jerseyNumber}</div>
-                  </div>
-                </div>
+      {/* FILTER  */}
+      <div className="stat-filter-shell">
 
-                <div className="roster-stat-body">
-                  <div className="roster-stat-name">{player.name}</div>
+      
+        <div className="stat-filter">
+          {ROSTER_STAT_KEY.map((filter) => (
+            <motion.div 
+              onClick={() => handleStatClick(filter.label)} 
+              className="stat-filter-opt"
+              whileTap={{ scale: 0.8}}
+              variants={rosterOptions}
+              initial="false"
+              animate={filter.label === sort.label ? "active" : "inactive"}
+            >
+              <span>{filter.label}</span>
+              
+              {filter.label === sort.label && (
+                <motion.i 
+                  variants={springScale}
+                  initial="hidden"
+                  animate="visible"
+                  exit={"exit"}
+                  key={sort}
+                  className={`fa-solid fa-caret-${sort.direction === "desc" ? "down" : "up"}`}
+                />
+              )}
+            </motion.div>
+          ))}
+        </div>
+      </div>
 
-                  <div className="roster-player-stats">
-                    {ROSTER_STAT_KEY.map(({ key, label }) => (
-                      <div className="player-stat-value" key={key}>
-                        <span className="stat-label">{label}</span>
-                        <span className="stat-val">
-                          {formatStat(stats?.[key], key)}
-                        </span>
+      {/* STAT CARD  */}
+      <div className="roster-stats-container">
+        {currentResult?.error && <p role="alert">{currentResult.error}</p>}
+
+        <div className="roster-scroll">
+          <div className="roster-rows" aria-hidden="true">
+            {sortedPlayers.map((player) => {
+              const stats = currentResult?.statsByPlayerId?.get(
+                String(player.playerId),
+              );
+
+              return (
+                <motion.div 
+                  className="roster-stat-wrapper" 
+                  key={player.playerId}
+                  layout="position"
+                  transition={{
+                    layout: {type: "spring", stiffness: 360, damping:32}
+                  }}
+                >
+                  <div className="roster-stat-headshot">
+                    <div className="player-headshot-wrapper">
+                      <div className="player-headshot">
+                        <PlayerHeadshot playerId={player.playerId} width={70} />
                       </div>
-                    ))}
+                      <div className="player-position">
+                        <PlayerPosition playerId={player.playerId} />
+                      </div>
+                      <div className="player-num">#{player.jerseyNumber}</div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            );
-          })}
+
+                  <div className="roster-stat-body">
+                    <div className="roster-stat-name">{player.name}</div>
+
+                    <div className="roster-player-stats">
+                      {ROSTER_STAT_KEY.map(({ key, label }) => (
+                        <div className="player-stat-value" key={key}>
+                          <span className="stat-label">{label}</span>
+                          <span className="stat-val">
+                            {isLoading ? (
+                              <span className="stat-spinner" aria-hidden="true" />
+                            ) : (
+                              formatStat(stats?.[key], key)
+                            )}
+                        </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

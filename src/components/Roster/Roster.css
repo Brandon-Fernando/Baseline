@@ -1,3 +1,5 @@
+
+
 /* Roster cards */
 
 .roster-container {
@@ -61,6 +63,79 @@
   font-size: 10px;
 }
 
+
+/* ROSTER FILTER  */
+.stat-filter-card-container{
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  position: relative;
+  min-width: 0;
+}
+
+.stat-filter-shell {
+  --filter-bg: #373737;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 50px;
+  background: var(--filter-bg);
+}
+
+.stat-filter-shell::before,
+.stat-filter-shell::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 2rem;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.stat-filter-shell::before {
+  left: 0;
+  background: linear-gradient(to right, var(--filter-bg), transparent);
+}
+
+.stat-filter-shell::after {
+  right: 0;
+  background: linear-gradient(to left, var(--filter-bg), transparent);
+}
+
+.stat-filter{
+  display: flex;
+  background-color: #373737;
+  border-radius: 50px;
+  padding: 1rem;
+  overflow-x: auto;
+  /* gap: 1rem; */
+  /* overflow: hidden; */
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+  position: relative;
+}
+
+
+.stat-filter-opt{
+  font-family: "Rota-Extra-Bold";
+  flex: 0 0 3.2rem;
+  min-width: 0;
+  padding-top: 3px;
+  display: flex;
+  padding-left: 0.5rem;
+}
+
+.stat-filter-opt span{
+  font-size: 12px;
+
+}
+
+.stat-filter-opt i{
+  font-size: 11px;
+  color: #d9d9d9;
+  padding-bottom: 3px;
+}
+
 /* Roster stats */
 
 .roster-stats-container {
@@ -90,6 +165,7 @@
   overscroll-behavior-x: none;
   scrollbar-width: none;
   background-color: var(--roster-background);
+  padding-right: 2rem;
 }
 
 .roster-scroll::-webkit-scrollbar {
@@ -123,10 +199,11 @@
 
 .player-name {
   display: block;
-  max-width: 60px;
+  max-width: 3px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  border: 1px solid red;
 }
 
 .roster-stat-body {
@@ -157,25 +234,29 @@
   gap: 0.2rem;
 }
 
-.player-stat-value {
-  display: flex;
-  flex: 0 0 3rem;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  text-transform: uppercase;
+
+
+
+.stat-spinner {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  vertical-align: middle;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: roster-stat-spin 0.7s linear infinite;
 }
 
-.stat-label {
-  color: #9d9d9d;
-  font-family: "Rota-Bold";
-  font-size: 9px;
+@keyframes roster-stat-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.stat-val {
-  color: #d9d9d9;
-  font-family: "Rota-Extra-Bold";
-  font-size: 12px;
-  line-height: 1;
+@media (prefers-reduced-motion: reduce) {
+  .stat-spinner {
+    animation: none;
+  }
 }

@@ -1,9 +1,12 @@
-import "./Header.css"
+import "./Header.css";
+import { useNavigate } from "react-router-dom";
 
 const Header = () => {
+  const navigate = useNavigate();
+
   return(
     <div className="header-container">
-      <img src="/Logo/Logo.png" alt="Logo" className="header-logo"/>
+      <img onClick={() => navigate("/")} src="/Logo/Logo.png" alt="Logo" className="header-logo"/>
       
       <div className="menu-container">
         <span>menu</span>

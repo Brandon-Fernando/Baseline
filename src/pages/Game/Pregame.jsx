@@ -4,10 +4,12 @@ import "./Game.css";
 import { useEffect, useState } from "react";
 import ToggleBar from "./components/ToggleBar"
 import TeamPregame from "./components/TeamPregame";
+import GameCard from "../../components/FavoriteGame/GameCard";
 
 const Pregame = ({
   homeAbv, 
-  awayAbv
+  awayAbv, 
+  game
 }) => {
 
   const homeTeam = teams.find(
@@ -24,13 +26,14 @@ const Pregame = ({
   const options = [homeTeam?.name, awayTeam?.name, "Team Comparison"];
   const activeOption = selectedOption ?? homeTeam.name;
 
-  console.log(activeOption)
-
-  // console.log(homeTeam)
+  console.log("ASDFASDFASDF", game)
 
   return(
     <div className="game-container">
-      <Score />
+      {/* <Score 
+        game={game}
+      /> */}
+      <GameCard game={game}/>
 
       <ToggleBar 
         option={selectedOption ?? options[0]}
