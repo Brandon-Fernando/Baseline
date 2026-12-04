@@ -34,6 +34,16 @@
   height: 3rem;
   border-radius: 50px;
   background-color: #464646;
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.5rem;
+}
+
+.pbp-logo{
+  width: 30px;
+  padding-bottom: 0.5rem;
 }
 
 .pbp-desc{
@@ -58,3 +68,20 @@
   margin-left: auto;
 }
 
+.pbp-score{
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "Rota-Bold";
+  color: #9d9d9d;
+  font-size: 10px;
+}
+
+.pbp-score span{
+  padding-top: 2px;
+}
+
+.pbp-mini-logo{
+  width: 15px;
+  height: 15px;
+}

@@ -111,3 +111,19 @@ export const rosterOptions = {
     color: "#ffffff"
   }
 }
+
+// SCORE CHANGE 
+export const scoreChange = {
+  hidden: {
+    y: -10, 
+    opacity: 0
+  }, 
+  visible: {
+    y: 0, 
+    opacity: 1
+  }, 
+  exit: {
+    y: 10, 
+    opacity: 0
+  }
+}

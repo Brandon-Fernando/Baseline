@@ -5,7 +5,7 @@ import { rosterOptions } from "../../../animations/animations";
 
 
 const PlayByPlay = ({gameId, isLive, home, away}) => {
-  const [visibleCount, setVisibleCount] = useState(5);
+  const [visibleCount, setVisibleCount] = useState(10);
 
   const [playByPlay, setPlayByPlay] = useState(null);
 
@@ -50,11 +50,12 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
     };
   }, [gameId, isLive]);
 
-  console.log(playByPlay)
+  // console.log(playByPlay)
   const pbpOptions = ["Recent Plays", "Scoring Plays", "All Plays"]
   const [option, setOption] = useState(pbpOptions[0]);
 
-  const plays = [...(playByPlay?.game?.actions ?? [])].reverse();
+  const allPlays = playByPlay?.game?.actions ?? [];
+  const plays = [...allPlays].reverse();  
 
   // const visiblePlays = isRecent
   // ? plays.slice(0, visibleCount)
@@ -62,10 +63,16 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
   //   ? plays.filter((play) => Number(play.isFieldGoal) === 1 && Number(play.shotResult === "Made") === 1 || Number(play.isScore) === 1)
   //   : plays;
   const gamePlays = plays.filter((play) => play.actionType !== "game" && play.actionType !== "period");
-  const visiblePlays = gamePlays.slice(0, visibleCount)
-  const nextCount = Math.min(5, plays.length - visibleCount);
+  // const visiblePlays = gamePlays.slice(0, visibleCount)
 
+  const visiblePlays = option === "Recent Plays"
+  ? plays.slice(0, visibleCount)
+  : option === "Scoring Plays"
+    ? plays.filter((play) => Number(play.isFieldGoal) === 1 && Number(play.shotResult === "Made") === 1 || Number(play.isScore) === 1)
+    : plays;
+  const nextCount = Math.min(10, plays.length - visibleCount);
 
+  // console.log(visibleCount)
   return(
     <div className="pbp-container">
       <div className="pbp-header">
@@ -84,7 +91,12 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
         </div>
       </div>
 
-      <PlayByPlayCard plays={visiblePlays} home={home} away={away}/>
+      <PlayByPlayCard plays={visiblePlays} home={home} away={away} allPlays={allPlays}/>
+
+      <button 
+        className="more button"
+            onClick={() => setVisibleCount((count) => count + nextCount)}
+>View more</button>
     </div>
   )
 }

@@ -11,6 +11,7 @@ const GameContent = ({gameId}) => {
   const [game, setGame] = useState(null);
   const [selectedOption, setOption] = useState(null);
   const [error, setError] = useState(null);
+  
 
   // const activeOption = selectedOption ?? game.homeTeam.teamName;
 
@@ -70,7 +71,7 @@ const GameContent = ({gameId}) => {
   // const activeOption = selectedOption ?? homeTeam;
     const activeOption = selectedOption ?? "Play By Play";
 
-  console.log(game)
+  // console.log(game)
 
   return (
     <div className="game-container">

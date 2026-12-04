@@ -1,6 +1,9 @@
 import "./GameCard.css";
 import { teams } from "../../data/team";
 import { getGradient, formatImg, getGameLabel, formatGameDate, formatGameClock } from "../../pages/testGames";
+import { AnimatePresence, motion } from "framer-motion";
+import { scoreChange } from "../../animations/animations";
+import { useEffect, useState } from "react";
 
 export function getImg(team){
   const currentTeam = teams.find(
@@ -71,7 +74,18 @@ const GameCard = ({game}) => {
         </div>
 
         {isLive && (
-          <span className="score">{home.score}</span>
+          <AnimatePresence mode="wait">
+            <motion.span
+              className="score"
+              key={home.score}
+              variants={scoreChange}
+              initial="hidden"
+              animate="visible"
+              exit={"exit"}
+            >
+              {home.score}
+            </motion.span>
+          </AnimatePresence>
         )}
        
       </div>
@@ -95,7 +109,18 @@ const GameCard = ({game}) => {
         </div>
 
         {isLive && (
-          <span className="score">{away.score}</span>
+          <AnimatePresence mode="wait">
+            <motion.span
+              className="score"
+              key={away.score}
+              variants={scoreChange}
+              initial="hidden"
+              animate="visible"
+              exit={"exit"}
+            >
+              {away.score}
+            </motion.span>
+          </AnimatePresence>
         )}
        
       </div>

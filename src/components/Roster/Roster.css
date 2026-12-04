@@ -226,6 +226,18 @@
   font-size: 10px;
   color: #ffffff;
   white-space: nowrap;
+  display: flex;
+  gap: 0.5rem;
+  /* align-items: center; */
+  justify-content: center;
+}
+
+.on-court{
+  width: 7px;
+  height: 7px;
+  border-radius: 50px;
+  background-color: var(--home-color);
+  opacity: 50%;
 }
 
 .roster-player-stats {

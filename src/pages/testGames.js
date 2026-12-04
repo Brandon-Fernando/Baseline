@@ -30,20 +30,23 @@ export async function getGameByDate(date) {
     timeZone: "America/New_York",
   }).format(new Date());
 
-  const url =
-    today === date
-      ? "/nba-live/static/json/liveData/scoreboard/todaysScoreboard_00.json"
-      : `/nba-stats/stats/scoreboardv3?GameDate=${encodeURIComponent(date)}&LeagueID=00`;
+  // const url =
+  //   today === date
+  //     ? "/nba-live/static/json/liveData/scoreboard/todaysScoreboard_00.json"
+  //     : `/nba-stats/stats/scoreboardv3?GameDate=${encodeURIComponent(date)}&LeagueID=00`;
+  const url = `/nba-stats/stats/scoreboardv3?GameDate=${encodeURIComponent(date)}&LeagueID=00`;
+
 
   const started = performance.now();
   const response = await fetch(url, { cache: "no-store" });
-
+  
   if (!response.ok) {
     throw new Error(`NBA request failed: ${response.status}`);
   }
 
   const data = await response.json();
   const games = data.scoreboard?.games ?? [];
+  console.log("asdfasdf", data)
 
   // console.log("Scoreboard request:", {
   //   time: new Date().toLocaleTimeString(),
@@ -64,10 +67,6 @@ export async function getGameByDate(date) {
 
   return games;
 }
-
-
-
-
 
 
 

@@ -1,43 +1,111 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import CalendarWeek from "./CalendarWeek";
 import FavoriteGames from "./FavoriteGames";
 import GameCard from "./GameCard";
-import { getGamesByDate } from "../../testGames";
 import { getGameByDate } from "../../testGames";
+
+const scoreboardDateFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/New_York",
+});
+
+const statusOrder = {
+  2: 0, // Live
+  1: 1, // Upcoming
+  3: 2, // Final
+};
 
 const ScoresPage = () => {
   const [chosenDate, setChosenDate] = useState(() =>
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/New_York",
-    }).format(new Date())
+    scoreboardDateFormatter.format(new Date())
   );
-
   const [games, setGames] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    let ignore = false;
+    const controller = new AbortController();
+    const lastBoxScores = new Map();
     let timeoutId;
 
+    setGames([]);
     setLoading(true);
     setError(null);
 
+    async function refreshLiveGame(game) {
+      if (game.gameStatus !== 2) {
+        lastBoxScores.delete(game.gameId);
+        return game;
+      }
+
+      try {
+        const response = await fetch(
+          `/nba-live/static/json/liveData/boxscore/boxscore_${game.gameId}.json`,
+          { signal: controller.signal }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Box score request failed: ${response.status}`);
+        }
+
+        const { game: boxScore } = await response.json();
+
+        if (
+          boxScore?.homeTeam?.score == null ||
+          boxScore?.awayTeam?.score == null
+        ) {
+          throw new Error("Box score is missing team scores.");
+        }
+
+        lastBoxScores.set(game.gameId, boxScore);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.warn(`Could not refresh game ${game.gameId}`, error);
+        }
+      }
+
+      const boxScore = lastBoxScores.get(game.gameId);
+
+      if (!boxScore) return game;
+
+      return {
+        ...game,
+        gameStatus: boxScore.gameStatus ?? game.gameStatus,
+        gameStatusText: boxScore.gameStatusText ?? game.gameStatusText,
+        gameClock: boxScore.gameClock ?? game.gameClock,
+        homeTeam: {
+          ...game.homeTeam,
+          score: boxScore.homeTeam.score,
+        },
+        awayTeam: {
+          ...game.awayTeam,
+          score: boxScore.awayTeam.score,
+        },
+      };
+    }
+
     async function refreshGames() {
       try {
-        const data = await getGameByDate(chosenDate);
+        const scoreboardGames = await getGameByDate(chosenDate);
 
-        if (!ignore) {
-          setGames(data);
+        if (controller.signal.aborted) return;
+
+        const today = scoreboardDateFormatter.format(new Date());
+        const updatedGames =
+          chosenDate === today
+            ? await Promise.all(scoreboardGames.map(refreshLiveGame))
+            : scoreboardGames;
+
+        if (!controller.signal.aborted) {
+          setGames(updatedGames);
           setError(null);
         }
-      } catch (err) {
-        if (!ignore) setError(err.message);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setError(error.message || "Could not load games.");
+        }
       } finally {
-        if (!ignore) {
+        if (!controller.signal.aborted) {
           setLoading(false);
-
-          // Fetch again 30 seconds after this request finishes.
           timeoutId = setTimeout(refreshGames, 15_000);
         }
       }
@@ -46,38 +114,29 @@ const ScoresPage = () => {
     refreshGames();
 
     return () => {
-      ignore = true;
+      controller.abort();
       clearTimeout(timeoutId);
     };
   }, [chosenDate]);
 
-  const statusOrder = {
-    2: 0, // Live first
-    1: 1, // Upcoming next
-    3: 2, // Final last
-  };
+  const sortedGames = [...games].sort(
+    (a, b) =>
+      (statusOrder[a.gameStatus] ?? 3) - (statusOrder[b.gameStatus] ?? 3)
+  );
 
-  const sortedGames = [...games].sort((a, b) => {
-    return (
-      (statusOrder[a.gameStatus] ?? 3) -
-      (statusOrder[b.gameStatus] ?? 3)
-    );
-  });
-
-  console.log(games)
-
-  return(
+  return (
     <div className="scores-page-container">
       <FavoriteGames />
 
-      {/* WEEK  */}
-      <CalendarWeek 
+      <CalendarWeek
         chosenDate={chosenDate}
         onDateChange={setChosenDate}
       />
 
-      {/* ALL SCORES  */}
-      {games.length > 0 && (
+      {loading && <p role="status">Loading games…</p>}
+      {error && <p role="alert">{error}</p>}
+
+      {sortedGames.length > 0 && (
         <div className="games-card-container">
           {sortedGames.map((game) => (
             <GameCard
@@ -91,7 +150,7 @@ const ScoresPage = () => {
         </div>
       )}
     </div>
-  )
-}
+  );
+};
 
 export default ScoresPage;

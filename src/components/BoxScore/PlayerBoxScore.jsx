@@ -1,4 +1,5 @@
 import { PLAYER_STAT_KEY } from "../../data/player";
+import { getGradient } from "../../pages/testGames";
 import PlayerPosition from "./PlayerPosition";
 
 export function PlayerHeadshot({ playerId, name, width }) {
@@ -16,7 +17,7 @@ export function PlayerHeadshot({ playerId, name, width }) {
 
 
 const PlayerBoxScore = ({homeTeam, type}) => {
-
+  console.log(homeTeam)
   
   const starters = (homeTeam?.players ?? []).filter(
     (player) => String(player.starter) === "1"
@@ -28,6 +29,7 @@ const PlayerBoxScore = ({homeTeam, type}) => {
 
   const players = type === "starters" ? starters : bench;
 
+  const gradient = getGradient(homeTeam)
 
   return (
     <div className="roster-stats-container">
@@ -48,7 +50,16 @@ const PlayerBoxScore = ({homeTeam, type}) => {
               </div>
             
               <div className="roster-stat-body">
-                <div className="roster-stat-name">{player.name}</div>
+                <div className="roster-stat-name">
+                  {player.name}
+                  {player.oncourt === "1" && (
+                    <div 
+                      className="on-court"
+                      style={{  "--home-color": gradient}}
+                    />
+                  )}
+                </div>
+                {/* <div className="roster-stat-name">{player.name}</div> */}
                 <div className="roster-player-stats">
                   {PLAYER_STAT_KEY.map((stat, index) => (
                     <div className="player-stat-value" key={index}>
