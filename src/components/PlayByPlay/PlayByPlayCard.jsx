@@ -6,6 +6,8 @@ import { motion } from "framer-motion";
 import { staggerContainer, staggerChildren } from "../../animations/animations";
 import { useMemo } from "react";
 import Substitution from "./Substitution";
+import RegularPlayCard from "./RegularPlayCard";
+import Period from "./Period";
 
 const personalFoulTypes = new Set([
   "personal",
@@ -166,15 +168,37 @@ function getSubDirection(play) {
   return play?.description?.trim().match(/^sub\s+(out|in)\b/i)?.[1].toLowerCase();
 }
 
+// function groupPlayCards(plays) {
+//   const cards = [];
+
+//   for (let i = 0; i < plays.length; i++) {
+//     const play = plays[i];
+//     const next = plays[i + 1];
+
+//     if (getSubDirection(play) === "out" && getSubDirection(next) === "in") {
+//       cards.push({ play, rows: [play, next] });
+//       i += 1;
+//     } else {
+//       cards.push({ play, rows: [play] });
+//     }
+//   }
+
+//   return cards;
+// }
 function groupPlayCards(plays) {
   const cards = [];
 
   for (let i = 0; i < plays.length; i++) {
     const play = plays[i];
     const next = plays[i + 1];
+    const direction = getSubDirection(play);
+    const nextDirection = getSubDirection(next);
 
-    if (getSubDirection(play) === "out" && getSubDirection(next) === "in") {
-      cards.push({ play, rows: [play, next] });
+    const sameTeam = play.teamId != null && play.teamId === next?.teamId;
+
+    if (sameTeam && direction && nextDirection && direction !== nextDirection) {
+      const rows = direction === "out" ? [play, next] : [next, play];
+      cards.push({ play, rows });
       i += 1;
     } else {
       cards.push({ play, rows: [play] });
@@ -184,141 +208,45 @@ function groupPlayCards(plays) {
   return cards;
 }
 
-
 const PlayByPlayCard = ({plays, home, away, allPlays}) => {
   // console.log(plays)
   const subtitles = useMemo(() => buildPlaySubtitles(allPlays), [allPlays]);
   const cards = useMemo(() => groupPlayCards(plays), [plays]);
-
-  // return(
-  //   <div 
-  //     className="pbp-cards"
-  //   >
-      
-  //     {plays.map((play) => (
-  //       <motion.div
-  //         variants={staggerChildren} 
-  //         className="pbp-card"
-  //         initial="hidden"
-  //         animate="visible"
-  //         key={play.actionNumber}
-  //       >
-  //         {/* POSTED ON  */}
-  //         <span className="posted-on">{formatTimeAgo(play.timeActual)}</span>
-
-  //         {/* IMAGE / DESCRIPTION  */}
-  //         <div className="pbp-description-wrapper">
-  //           <div className="pbp-img">
-  //             {play.personId ? (
-  //               <PlayerHeadshot playerId={play.personId} width={55}/>
-  //             ) : (
-  //               <img src={getImg(play)} alt="team" className="pbp-logo"/>
-  //             )}
-
-  //             {/* <img src={} alt="" /> */}
-  //           </div>
-
-  //           <div className="pbp-desc">
-  //             <span 
-  //               className="pbp-desc-main"
-  //             >
-  //               {(play.description ?? "")
-  //                 .replace(/\s*\([^)]*\)/g, "")
-  //                 .trim()}
-  //             </span>
-
-  //             {/* <span className="pbp-desc-sub">{subtitles}</span> */}
-  //             {subtitles.has(play.actionNumber) && (
-  //               <span className="pbp-desc-sub">
-  //                 {subtitles.get(play.actionNumber)}
-  //               </span>
-  //             )}
-  //           </div>
-  //         </div>
-
-  //         {/* SCORE / QTR  */}
-  //         <div className="pbp-score">
-  //           <img src={getImg(home)} alt="Home Team" className="pbp-mini-logo"/>
-
-  //           <span>{play.scoreHome} - {play.scoreAway}</span>
-
-  //           <img src={getImg(away)} alt="Away Team" className="pbp-mini-logo"/>
-
-  //           <span>Q{play.period}</span>
-
-  //           <span>{formatGameClock(play.clock)}</span>
-  //         </div>
-  //       </motion.div>
-  //     ))}
-  //   </div>
-  // )
+  
 
   return (
     <div className="pbp-cards">
       {cards.map(({ play, rows }) =>
         rows.length === 2 ? (
-          
-          <div className="temop">
-            {/* {rows[0]} */}
-            <Substitution row={rows}/>
-          </div>
+          <Substitution 
+            formatTimeAgo={formatTimeAgo}
+            row={rows}
+            home={home}
+            away={away}
+            formatGameClock={formatGameClock}
+          />
         ) : (
-          // <motion.div key={play.actionNumber} className="pbp-card">
-            // {/* Your existing card JSX goes here */}
-         <motion.div
-          variants={staggerChildren} 
-          className="pbp-card"
-          initial="hidden"
-          animate="visible"
-          key={play.actionNumber}
-        >
-          {/* POSTED ON  */}
-          <span className="posted-on">{formatTimeAgo(play.timeActual)}</span>
+          <>
+            {play.actionType !== "substitution" && play.actionType !== "game" && play.actionType !== "period" && (
+              <RegularPlayCard 
+                play={play}
+                formatTimeAgo={formatTimeAgo}
+                subtitles={subtitles}
+                formatGameClock={formatGameClock}
+                home={home}
+                away={away}
+              />
+            )}
 
-          {/* IMAGE / DESCRIPTION  */}
-          <div className="pbp-description-wrapper">
-            <div className="pbp-img">
-              {play.personId ? (
-                <PlayerHeadshot playerId={play.personId} width={55}/>
-              ) : (
-                <img src={getImg(play)} alt="team" className="pbp-logo"/>
-              )}
-
-              {/* <img src={} alt="" /> */}
-            </div>
-
-            <div className="pbp-desc">
-              <span 
-                className="pbp-desc-main"
-              >
-                {(play.description ?? "")
-                  .replace(/\s*\([^)]*\)/g, "")
-                  .trim()}
-              </span>
-
-              {/* <span className="pbp-desc-sub">{subtitles}</span> */}
-              {subtitles.has(play.actionNumber) && (
-                <span className="pbp-desc-sub">
-                  {subtitles.get(play.actionNumber)}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* SCORE / QTR  */}
-          <div className="pbp-score">
-            <img src={getImg(home)} alt="Home Team" className="pbp-mini-logo"/>
-
-            <span>{play.scoreHome} - {play.scoreAway}</span>
-
-            <img src={getImg(away)} alt="Away Team" className="pbp-mini-logo"/>
-
-            <span>Q{play.period}</span>
-
-            <span>{formatGameClock(play.clock)}</span>
-          </div>
-        </motion.div>
-          // {/* </motion.div> */}
+            {play.actionType === "period" && (
+              <Period 
+                play={play}
+                home={home}
+                away={away}
+              />
+            )}
+          </>
+          
         )
       )}
     </div>

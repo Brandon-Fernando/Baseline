@@ -5,7 +5,7 @@ import { rosterOptions } from "../../../animations/animations";
 
 
 const PlayByPlay = ({gameId, isLive, home, away}) => {
-  const [visibleCount, setVisibleCount] = useState(10);
+  const [visibleCount, setVisibleCount] = useState(30);
 
   const [playByPlay, setPlayByPlay] = useState(null);
 
@@ -56,7 +56,7 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
 
   const allPlays = playByPlay?.game?.actions ?? [];
   const plays = [...allPlays].reverse();  
-
+  // console.log(allPlays);
   // const visiblePlays = isRecent
   // ? plays.slice(0, visibleCount)
   // : option === "Scoring Plays"
@@ -70,7 +70,7 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
   : option === "Scoring Plays"
     ? plays.filter((play) => Number(play.isFieldGoal) === 1 && Number(play.shotResult === "Made") === 1 || Number(play.isScore) === 1)
     : plays;
-  const nextCount = Math.min(10, plays.length - visibleCount);
+  const nextCount = Math.min(20, plays.length - visibleCount);
 
   // console.log(visibleCount)
   return(

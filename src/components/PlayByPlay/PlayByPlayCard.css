@@ -27,6 +27,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
+  
 }
 
 .pbp-img{
@@ -35,15 +36,33 @@
   border-radius: 50px;
   background-color: #464646;
   display: flex;
-  overflow: hidden;
+  /* overflow: hidden; */
   align-items: center;
   justify-content: center;
-  padding-top: 0.5rem;
+  /* padding-top: 0.5rem; */
+  position: relative;
 }
 
 .pbp-logo{
   width: 30px;
-  padding-bottom: 0.5rem;
+}
+
+.pbp-logo-mini{
+  width: 20px;
+  position: absolute;
+  right: -0.2rem;
+  bottom: -0.2rem;
+}
+
+.pbp-headshot-wrapper{
+  overflow: hidden;
+  height: 100%;
+  /* border: 1px solid red; */
+  border-radius: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0.6rem;
 }
 
 .pbp-desc{
@@ -89,4 +108,65 @@
 
 .temop{
   border: 1px solid red;
+}
+
+
+
+
+/* SUBSTITUTION  */
+
+.sub-section{
+  height: 4rem;
+  display: flex;
+  align-items: center;
+  /* gap: 1rem; */
+  justify-content: space-between;
+  position: relative;
+}
+
+.sub-card{
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sub-desc{
+  font-family: "Rota-Extra-Bold";
+  display: flex;
+  flex-direction: column;
+}
+
+.sub-card.reversed{
+  flex-direction: row-reverse;
+}
+
+.sub-card.reversed .sub-desc{
+  align-items: flex-end;
+}
+
+.sub-section i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: #9d9d9d;
+}
+
+
+.period-container{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: "Rota-Extra-Bold";
+  color: #9d9d9d;
+  padding: 1rem;
+  gap: 5px;
+  font-size: 12px;
+}
+.period-score{
+  display: flex;
+  gap: 0.5rem;
+  font-size: 10px;
+  align-items: center;
 }
