@@ -8,6 +8,7 @@ import { useMemo } from "react";
 import Substitution from "./Substitution";
 import RegularPlayCard from "./RegularPlayCard";
 import Period from "./Period";
+import All from "./All";
 
 const personalFoulTypes = new Set([
   "personal",
@@ -208,11 +209,10 @@ function groupPlayCards(plays) {
   return cards;
 }
 
-const PlayByPlayCard = ({plays, home, away, allPlays}) => {
+const PlayByPlayCard = ({option, plays, home, away, allPlays}) => {
   // console.log(plays)
   const subtitles = useMemo(() => buildPlaySubtitles(allPlays), [allPlays]);
   const cards = useMemo(() => groupPlayCards(plays), [plays]);
-  
 
   return (
     <div className="pbp-cards">
@@ -227,8 +227,19 @@ const PlayByPlayCard = ({plays, home, away, allPlays}) => {
           />
         ) : (
           <>
-            {play.actionType !== "substitution" && play.actionType !== "game" && play.actionType !== "period" && (
+            {play.actionType !== "substitution" && play.actionType !== "game" && play.actionType !== "period" && option !== "All Plays" && (
               <RegularPlayCard 
+                play={play}
+                formatTimeAgo={formatTimeAgo}
+                subtitles={subtitles}
+                formatGameClock={formatGameClock}
+                home={home}
+                away={away}
+              />
+            )}
+
+            {option === "All Plays" && (
+              <All 
                 play={play}
                 formatTimeAgo={formatTimeAgo}
                 subtitles={subtitles}

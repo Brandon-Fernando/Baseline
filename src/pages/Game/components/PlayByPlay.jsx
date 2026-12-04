@@ -91,12 +91,15 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
         </div>
       </div>
 
-      <PlayByPlayCard plays={visiblePlays} home={home} away={away} allPlays={allPlays}/>
-
-      <button 
-        className="more button"
-            onClick={() => setVisibleCount((count) => count + nextCount)}
->View more</button>
+      <PlayByPlayCard option={option} plays={visiblePlays} home={home} away={away} allPlays={allPlays}/>
+      
+      {option === "Recent Plays" && (
+          <button 
+          className="more button"
+              onClick={() => setVisibleCount((count) => count + nextCount)}
+  >View more</button>
+      )}
+      
     </div>
   )
 }
