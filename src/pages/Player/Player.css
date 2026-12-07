@@ -1,0 +1,69 @@
+
+
+/* PLAYER BIO  */
+.bio-headshot-wrapper {
+  width: 100%;
+  height: 7rem;
+  /* height: auto; */
+  position: relative;
+  border-radius: 30px;
+  padding: 1rem;
+
+}
+
+.team-gradient-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to left,
+    var(--team-color),
+    color-mix(in srgb, var(--team-color) 25%, transparent)
+  );
+  opacity: 30%;
+  border-radius: 30px;
+}
+
+.bio-info{
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.bio-flname-wrapper{
+  display: flex;
+  flex-direction: column;
+}
+
+.bio-flname{
+  font-family: "Moderniz";
+  color: #d9d9d9;
+  font-size: 10px;
+}
+
+
+.bio-logo{
+  width: 25px;
+  height: 25px;
+}
+
+.bio-headshot-wrapper{
+  display: flex;
+
+}
+
+.bio-headshot{
+  position: absolute;
+  right: 0.2rem;
+  bottom: 0;
+  display: flex;
+  width: auto;
+  z-index: 2;
+}
+
+.bio-height-weight{
+  display: flex;
+  gap: 3px;
+  font-family: "Rota-Extra-Bold";
+  font-size: 10px;
+  color: #d9d9d9;
+}

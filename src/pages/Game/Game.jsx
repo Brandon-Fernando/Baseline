@@ -220,6 +220,8 @@ export default function Game() {
   const { state, search } = useLocation();
   const date = new URLSearchParams(search).get("date");
 
+  
+
   const match = /^([a-z]{3})-vs-([a-z]{3})-(\d+)$/i.exec(matchup ?? "");
 
   if (!match) {

@@ -155,6 +155,8 @@ export default function RosterStats({
     return sort.direction === "desc" ? bValue - aValue : aValue - bValue;
   });
 
+  console.log(sortedPlayers)
+
 
   return (
 

@@ -179,7 +179,16 @@
 
 .roster-stat-wrapper {
   display: flex;
+  text-decoration: none;
+   -webkit-tap-highlight-color: transparent;
+
 }
+
+.roster-stat-wrapper:focus:not(:focus-visible){
+  outline: none;
+}
+
+
 
 .roster-stat-headshot {
   position: sticky;

@@ -137,12 +137,14 @@ export function formatImg(team){
   return team.toLowerCase().trim().replace(/\s+/g, "_");
 }
 
-export function getGradient(team){
+export function getGradient(team) {
+  if (team?.teamId == null) return undefined;
+
   const currentTeam = teams.find(
     (t) => String(t.id) === String(team.teamId)
   );
 
-  return currentTeam.color;
+  return currentTeam?.color;
 }
 
 export function formatGameDate(date) {

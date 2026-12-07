@@ -4,7 +4,7 @@ import TeamScore from "../../../components/BoxScore/TeamScore";
 
 
 const TeamBoxScore = ({game, team}) => {
-  console.log(team)
+  console.log(game)
 
   return(
     <div className="team-score-container">
@@ -15,11 +15,11 @@ const TeamBoxScore = ({game, team}) => {
 
       <span className="player-box-title">Starters</span>
 
-      <PlayerBoxScore homeTeam={team} type={"starters"}/>
+      <PlayerBoxScore game={game} gameId={game.gameId} homeTeam={team} type={"starters"}/>
 
       <span className="player-box-title">Bench</span>
 
-      <PlayerBoxScore homeTeam={team} type={"bench"}/>
+      <PlayerBoxScore game={game} gameId={game.gameId} homeTeam={team} type={"bench"}/>
     </div>
   )
 }
