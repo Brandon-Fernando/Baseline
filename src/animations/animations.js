@@ -1,4 +1,4 @@
-import { easeIn } from "framer-motion";
+import { backIn, easeIn } from "framer-motion";
 
 
 export const staggerContainer = {
@@ -112,6 +112,16 @@ export const rosterOptions = {
   }
 }
 
+export const toggleAllPlays = {
+  inactive: {
+    backgroundColor: "#4C4C4C", 
+  }, 
+  active: {
+    backgroundColor: "#717171", 
+    
+  }
+}
+
 // SCORE CHANGE 
 export const scoreChange = {
   hidden: {
@@ -127,3 +137,5 @@ export const scoreChange = {
     opacity: 0
   }
 }
+
+

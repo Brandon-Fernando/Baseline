@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import PlayByPlayCard from "../../../components/PlayByPlay/PlayByPlayCard";
 import { motion } from "framer-motion";
 import { rosterOptions } from "../../../animations/animations";
+import AllPlaysToggle from "./AllPlaysToggle";
 
 
 const PlayByPlay = ({gameId, isLive, home, away}) => {
   const [visibleCount, setVisibleCount] = useState(30);
-
+  const [latestFirst, setLatestFirst] = useState(true);
   const [playByPlay, setPlayByPlay] = useState(null);
+  const [allToggleSelection, setAllToggleSelection] = useState("All")
 
   useEffect(() => {
     if (!gameId) return;
@@ -37,7 +39,7 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
         }
       } finally {
         if (isLive && !controller.signal.aborted) {
-          timeoutId = setTimeout(loadGame, 60_000);
+          timeoutId = setTimeout(loadGame, 30_000);
         }
       }
     }
@@ -52,27 +54,41 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
 
   // console.log(playByPlay)
   const pbpOptions = ["Recent Plays", "Scoring Plays", "All Plays"]
-  const [option, setOption] = useState(pbpOptions[0]);
+  const [option, setOption] = useState(pbpOptions[2]);
 
   const allPlays = playByPlay?.game?.actions ?? [];
-  const plays = [...allPlays].reverse();  
-  // console.log(allPlays);
-  // const visiblePlays = isRecent
-  // ? plays.slice(0, visibleCount)
-  // : option === "Scoring Plays"
-  //   ? plays.filter((play) => Number(play.isFieldGoal) === 1 && Number(play.shotResult === "Made") === 1 || Number(play.isScore) === 1)
-  //   : plays;
-  const gamePlays = plays.filter((play) => play.actionType !== "game" && play.actionType !== "period");
-  // const visiblePlays = gamePlays.slice(0, visibleCount)
+  const newestFirst = [...allPlays].reverse();
 
-  const visiblePlays = option === "Recent Plays"
-  ? plays.slice(0, visibleCount)
-  : option === "Scoring Plays"
-    ? plays.filter((play) => Number(play.isFieldGoal) === 1 && Number(play.shotResult === "Made") === 1 || Number(play.isScore) === 1)
-    : plays;
-  const nextCount = Math.min(20, plays.length - visibleCount);
+  const periodBySelection = {
+    Q1: 1,
+    Q2: 2,
+    Q3: 3,
+    Q4: 4,
+    OT: 5,
+    "2OT": 6,
+  };
 
-  // console.log(visibleCount)
+  const selectedPeriod = periodBySelection[allToggleSelection];
+  const orderedPlays = latestFirst ? newestFirst : allPlays;
+
+  const selectedPlays = selectedPeriod == null
+    ? orderedPlays
+    : orderedPlays.filter((play) => Number(play.period) === selectedPeriod);
+
+  const visiblePlays =
+    option === "Recent Plays"
+      ? newestFirst.slice(0, visibleCount)
+      : option === "Scoring Plays"
+        ? newestFirst.filter(
+            (play) =>
+              (Number(play.isFieldGoal) === 1 && play.shotResult === "Made") ||
+              Number(play.isScore) === 1
+          )
+        : selectedPlays;
+
+  const nextCount = Math.max(0, Math.min(20, allPlays.length - visibleCount));
+
+
   return(
     <div className="pbp-container">
       <div className="pbp-header">
@@ -91,13 +107,22 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
         </div>
       </div>
 
+      {option === "All Plays" && (
+        <AllPlaysToggle 
+          allToggleSelection={allToggleSelection}
+          setAllToggleSelection={setAllToggleSelection}
+        />
+      )}
+
       <PlayByPlayCard option={option} plays={visiblePlays} home={home} away={away} allPlays={allPlays}/>
       
       {option === "Recent Plays" && (
           <button 
-          className="more button"
-              onClick={() => setVisibleCount((count) => count + nextCount)}
-  >View more</button>
+            className="more button"
+            onClick={() => setVisibleCount((count) => count + nextCount)}
+          >
+            View more
+          </button>
       )}
       
     </div>

@@ -224,6 +224,7 @@ const PlayByPlayCard = ({option, plays, home, away, allPlays}) => {
             home={home}
             away={away}
             formatGameClock={formatGameClock}
+            option={option}
           />
         ) : (
           <>
@@ -238,7 +239,7 @@ const PlayByPlayCard = ({option, plays, home, away, allPlays}) => {
               />
             )}
 
-            {option === "All Plays" && (
+            {option === "All Plays" && play.actionType !== "period" && play.actionType !== "game" && (
               <All 
                 play={play}
                 formatTimeAgo={formatTimeAgo}

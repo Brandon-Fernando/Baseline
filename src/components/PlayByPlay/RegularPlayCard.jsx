@@ -63,11 +63,15 @@ const RegularPlayCard = ({
 
       {/* SCORE / QTR  */}
       <div className="pbp-score">
-        <img src={getImg(home)} alt="Home Team" className="pbp-mini-logo"/>
+        <div className="pbp-logo-mini-wrapper">
+          <img src={getImg(home)} alt="Home Team" className="pbp-mini-logo"/>
+        </div>
 
         <span>{play.scoreHome} - {play.scoreAway}</span>
-
-        <img src={getImg(away)} alt="Away Team" className="pbp-mini-logo"/>
+        
+        <div className="pbp-logo-mini-wrapper">
+          <img src={getImg(away)} alt="Away Team" className="pbp-mini-logo"/>
+        </div>
 
         <span>Q{play.period}</span>
 
