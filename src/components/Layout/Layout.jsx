@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Header from "../Header/Header";
 import "./Layout.css";
+// import DetailsModal from "../DetailsModal/DetailsModal";
 
 const Layout = () => (
   <div className="layout">
@@ -12,6 +13,7 @@ const Layout = () => (
     <div className="page-area">
       <main className="page-scroll">
         <div className="page-content">
+          {/* <DetailsModal /> */}
           <Outlet />
         </div>
       </main>
