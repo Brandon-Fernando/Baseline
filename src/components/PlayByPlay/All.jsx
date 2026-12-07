@@ -15,8 +15,8 @@ const All = ({
     <div className="all-card">
       <div className="all-team">
         <img src={getImg(play)} alt="Team" className="all-logo"/>
-
       </div>
+      
       {play.personId && (
         <div className="all-headshot">
           <PlayerHeadshot playerId={play.personId} width={35}/>

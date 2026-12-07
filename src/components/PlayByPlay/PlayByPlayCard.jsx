@@ -209,13 +209,19 @@ function groupPlayCards(plays) {
   return cards;
 }
 
-const PlayByPlayCard = ({option, plays, home, away, allPlays}) => {
+const PlayByPlayCard = ({option, plays, home, away, allPlays, allToggleSelection}) => {
   // console.log(plays)
   const subtitles = useMemo(() => buildPlaySubtitles(allPlays), [allPlays]);
   const cards = useMemo(() => groupPlayCards(plays), [plays]);
 
   return (
-    <div className="pbp-cards">
+    <motion.div 
+      className="pbp-cards"
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+      key={option === "All Plays" ? `${option}-${allToggleSelection}` : option}
+    >
       {cards.map(({ play, rows }) =>
         rows.length === 2 ? (
           <Substitution 
@@ -261,7 +267,7 @@ const PlayByPlayCard = ({option, plays, home, away, allPlays}) => {
           
         )
       )}
-    </div>
+    </motion.div>
   );
 }
 

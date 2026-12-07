@@ -52,9 +52,8 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
     };
   }, [gameId, isLive]);
 
-  // console.log(playByPlay)
   const pbpOptions = ["Recent Plays", "Scoring Plays", "All Plays"]
-  const [option, setOption] = useState(pbpOptions[2]);
+  const [option, setOption] = useState(pbpOptions[0]);
 
   const allPlays = playByPlay?.game?.actions ?? [];
   const newestFirst = [...allPlays].reverse();
@@ -96,7 +95,7 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
           {pbpOptions.map((opt) => (
             <motion.span
               variants={rosterOptions}
-              initial="false"
+              initial="inactive"
               animate={opt === option ? "active" : "inactive"}
               onClick={() => setOption(opt)}
               whileTap={{scale: 0.9}}
@@ -114,7 +113,14 @@ const PlayByPlay = ({gameId, isLive, home, away}) => {
         />
       )}
 
-      <PlayByPlayCard option={option} plays={visiblePlays} home={home} away={away} allPlays={allPlays}/>
+      <PlayByPlayCard 
+        option={option} 
+        plays={visiblePlays} 
+        home={home} 
+        away={away} 
+        allPlays={allPlays}
+        allToggleSelection={allToggleSelection}
+      />
       
       {option === "Recent Plays" && (
           <button 
