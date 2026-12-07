@@ -1,6 +1,7 @@
 import { useLocation, useParams } from "react-router-dom";
 import BioHeadshot from "./components/BioHeadshot";
 import "./Player.css";
+import ScoreStats from "./components/ScoreStats";
 
 
 const PlayerGame = () => {
@@ -15,6 +16,11 @@ const PlayerGame = () => {
       {/* PLAYER HEADSHOT BIO  */}
       <div className="player-headshot-bio">
         <BioHeadshot playerId={playerId}/>
+      </div>
+
+      {/* GAME SCORE / PLAYER STATS  */}
+      <div className="player-score-stats">
+        <ScoreStats game={game}/>
       </div>
     </div>
   )
