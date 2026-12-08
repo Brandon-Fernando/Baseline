@@ -148,96 +148,208 @@
 
 // export default Game;
 
-import { useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
-import Pregame from "./Pregame";
-import GameContent from "./GameContent";
-import { getGameByDate } from "../testGames";
-// import { getGameById } from "../../testGames";
 
-function usePollingGame(gameId, initialGame, date) {
-  const [game, setGame] = useState(() =>
-    String(initialGame?.gameId) === gameId ? initialGame : null
-  );
-  const [error, setError] = useState(null);
+
+
+
+
+
+
+
+// import { useEffect, useState } from "react";
+// import { useLocation, useParams } from "react-router-dom";
+// import Pregame from "./Pregame";
+// import GameContent from "./GameContent";
+// import { getGameByDate } from "../testGames";
+// // import { getGameById } from "../../testGames";
+
+// function usePollingGame(gameId, initialGame, date) {
+//   const [game, setGame] = useState(() =>
+//     String(initialGame?.gameId) === gameId ? initialGame : null
+//   );
+//   const [error, setError] = useState(null);
+
+//   useEffect(() => {
+//     let ignore = false;
+//     let timeoutId;
+
+//     async function refreshGame() {
+//       try {
+//         const games = await getGameByDate(date);
+//         const nextGame = games.find((game) => String(game.gameId) === gameId);
+
+//         if (!nextGame) {
+//           throw new Error("Game not found.");
+//         }
+
+//         if (!ignore) {
+//           setGame(nextGame);
+//           setError(null);
+//         }
+//       } catch (err) {
+//         if (!ignore) {
+//           setError(err instanceof Error ? err.message : "Could not load game.");
+//         }
+//       } finally {
+//         if (!ignore) {
+//           timeoutId = setTimeout(refreshGame, 15_000);
+//         }
+//       }
+//     }
+
+//     refreshGame();
+
+//     return () => {
+//       ignore = true;
+//       clearTimeout(timeoutId);
+//     };
+//   }, [gameId]);
+
+
+//   return { game, error };
+// }
+
+// function GameDetails({ gameId, awayCode, homeCode, initialGame, date }) {
+//   const { game, error } = usePollingGame(gameId, initialGame, date);
+
+//   if (!game) {
+//     return <p>{error ?? "Loading game…"}</p>;
+//   }
+
+//   if (Number(game.gameStatus) === 1) {
+//     return <Pregame awayAbv={awayCode} homeAbv={homeCode} game={game}/>;
+//   }
+
+//   return <GameContent gameId={gameId} game={game} />;
+// }
+
+// export default function Game() {
+//   const { matchup } = useParams();
+//   const { state, search } = useLocation();
+//   const date = new URLSearchParams(search).get("date");
+
+  
+
+//   const match = /^([a-z]{3})-vs-([a-z]{3})-(\d+)$/i.exec(matchup ?? "");
+
+//   if (!match) {
+//     return <p>Invalid game URL.</p>;
+//   }
+
+//   const [, awayCode, homeCode, gameId] = match;
+
+//   return (
+//     <GameDetails
+//       key={gameId}
+//       gameId={gameId}
+//       awayCode={awayCode}
+//       homeCode={homeCode}
+//       initialGame={state?.game}
+//       date={date}
+//     />
+//   );
+// }
+
+
+
+import { useEffect, useState } from "react";
+import {
+  Outlet,
+  useLocation,
+  useOutletContext,
+  useParams,
+} from "react-router-dom";
+import { getGameByDate } from "../testGames";
+import { useGameBoxScore } from "./data/gameData";
+
+export function useCurrentGame() {
+  return useOutletContext();
+}
+
+function GameData({ gameId, awayCode, homeCode, initialGame, date, status }) {
+  const [summary, setSummary] = useState(initialGame);
+  const [summaryError, setSummaryError] = useState(null);
+
+  const currentStatus = Number(summary?.gameStatus ?? status);
+  const needsScoreboard = Boolean(date) && currentStatus === 1;
 
   useEffect(() => {
+    if (!needsScoreboard) return;
+
     let ignore = false;
     let timeoutId;
 
-    async function refreshGame() {
+    async function refreshPregame() {
+      let gameStarted = false;
+
       try {
         const games = await getGameByDate(date);
+        if (ignore) return;
+
         const nextGame = games.find((game) => String(game.gameId) === gameId);
+        if (!nextGame) throw new Error("Game not found.");
 
-        if (!nextGame) {
-          throw new Error("Game not found.");
-        }
-
+        gameStarted = Number(nextGame.gameStatus) !== 1;
+        setSummary(nextGame);
+        setSummaryError(null);
+      } catch (error) {
         if (!ignore) {
-          setGame(nextGame);
-          setError(null);
-        }
-      } catch (err) {
-        if (!ignore) {
-          setError(err instanceof Error ? err.message : "Could not load game.");
+          setSummaryError(error.message || "Could not load this game.");
         }
       } finally {
-        if (!ignore) {
-          timeoutId = setTimeout(refreshGame, 15_000);
+        if (!ignore && !gameStarted) {
+          timeoutId = setTimeout(refreshPregame, 15_000);
         }
       }
     }
 
-    refreshGame();
+    refreshPregame();
 
     return () => {
       ignore = true;
       clearTimeout(timeoutId);
     };
-  }, [gameId]);
+  }, [date, gameId, needsScoreboard]);
 
+  const { game, error } = useGameBoxScore(gameId, !needsScoreboard);
 
-  return { game, error };
-}
-
-function GameDetails({ gameId, awayCode, homeCode, initialGame, date }) {
-  const { game, error } = usePollingGame(gameId, initialGame, date);
-
-  if (!game) {
-    return <p>{error ?? "Loading game…"}</p>;
-  }
-
-  if (Number(game.gameStatus) === 1) {
-    return <Pregame awayAbv={awayCode} homeAbv={homeCode} game={game}/>;
-  }
-
-  return <GameContent gameId={gameId} game={game} />;
+  return (
+    <Outlet
+      context={{
+        gameId,
+        awayCode,
+        homeCode,
+        date,
+        game,
+        summary,
+        isPregame: needsScoreboard,
+        error: needsScoreboard ? summaryError : error,
+      }}
+    />
+  );
 }
 
 export default function Game() {
-  const { matchup } = useParams();
+  const { matchup, status } = useParams();
   const { state, search } = useLocation();
   const date = new URLSearchParams(search).get("date");
-
-  
-
   const match = /^([a-z]{3})-vs-([a-z]{3})-(\d+)$/i.exec(matchup ?? "");
 
-  if (!match) {
-    return <p>Invalid game URL.</p>;
-  }
+  if (!match) return <p>Invalid game URL.</p>;
 
   const [, awayCode, homeCode, gameId] = match;
+  const initialGame =
+    String(state?.game?.gameId) === gameId ? state.game : null;
 
   return (
-    <GameDetails
-      key={gameId}
+    <GameData
+      key={`${gameId}:${date ?? ""}`}
       gameId={gameId}
       awayCode={awayCode}
       homeCode={homeCode}
-      initialGame={state?.game}
+      initialGame={initialGame}
       date={date}
+      status={status}
     />
   );
 }

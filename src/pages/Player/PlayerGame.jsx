@@ -29,8 +29,82 @@
 // }
 
 // export default PlayerGame;
+
+
+
+
+
+
+// import { useEffect, useState } from "react";
+// import { useLocation, useParams } from "react-router-dom";
+// import BioHeadshot from "./components/BioHeadshot";
+// import ScoreStats from "./components/ScoreStats";
+// import ShotChart, { getGameActions } from "./components/ShotChart";
+// import "./Player.css";
+
+// export default function PlayerGame() {
+//   const { playerId } = useParams();
+//   const { state } = useLocation();
+//   const game = state?.game;
+//   const gameId = game?.gameId;
+
+//   const [playByPlay, setPlayByPlay] = useState(null);
+
+//   useEffect(() => {
+//     if (!gameId) return;
+
+//     const controller = new AbortController();
+
+//     async function loadPlayByPlay() {
+//       try {
+//         const actions = await getGameActions(gameId, controller.signal);
+//         if (!controller.signal.aborted) {
+//           setPlayByPlay({ gameId, actions });
+//         }
+//       } catch (error) {
+//         if (!controller.signal.aborted) {
+//           setPlayByPlay({ gameId, error: error.message });
+//         }
+//       }
+//     }
+
+//     loadPlayByPlay();
+//     return () => controller.abort();
+//   }, [gameId]);
+
+//   const current = playByPlay?.gameId === gameId ? playByPlay : null;
+
+//   return (
+//     <div className="player-game-container">
+//       <div className="player-headshot-bio">
+//         <BioHeadshot playerId={playerId} type="Game"/>
+//       </div>
+
+//       <div className="player-score-stats">
+//         {game && <ScoreStats game={game} playerId={playerId} />}
+//       </div>
+
+//       <div className="player-shot-chart">
+//         {current?.actions ? (
+//           <ShotChart
+//             key={`${gameId}-${playerId}`}
+//             actions={current.actions}
+//             playerId={playerId}
+//           />
+//         ) : (
+//           <p role="status">
+//             {current?.error ??
+//               (gameId ? "Loading shots…" : "Select a game to view its shots.")}
+//           </p>
+//         )}
+//       </div>
+//     </div>
+//   );
+// }
+
 import { useEffect, useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import { useCurrentGame } from "../Game/Game"; // Adjust to your Game.jsx location.
 import BioHeadshot from "./components/BioHeadshot";
 import ScoreStats from "./components/ScoreStats";
 import ShotChart, { getGameActions } from "./components/ShotChart";
@@ -38,44 +112,53 @@ import "./Player.css";
 
 export default function PlayerGame() {
   const { playerId } = useParams();
-  const { state } = useLocation();
-  const game = state?.game;
-  const gameId = game?.gameId;
-
+  const { gameId, game, isPregame, error } = useCurrentGame();
   const [playByPlay, setPlayByPlay] = useState(null);
 
   useEffect(() => {
-    if (!gameId) return;
+    if (isPregame) return;
 
     const controller = new AbortController();
 
     async function loadPlayByPlay() {
       try {
         const actions = await getGameActions(gameId, controller.signal);
+
         if (!controller.signal.aborted) {
           setPlayByPlay({ gameId, actions });
         }
       } catch (error) {
         if (!controller.signal.aborted) {
-          setPlayByPlay({ gameId, error: error.message });
+          setPlayByPlay({
+            gameId,
+            error: error.message || "Could not load shots.",
+          });
         }
       }
     }
 
     loadPlayByPlay();
+
     return () => controller.abort();
-  }, [gameId]);
+  }, [gameId, isPregame]);
 
   const current = playByPlay?.gameId === gameId ? playByPlay : null;
 
   return (
     <div className="player-game-container">
       <div className="player-headshot-bio">
-        <BioHeadshot playerId={playerId} type="Game"/>
+        <BioHeadshot playerId={playerId} type="Game" />
       </div>
 
       <div className="player-score-stats">
         {game && <ScoreStats game={game} playerId={playerId} />}
+        {game && error && <p role="status">Couldn’t refresh stats. Retrying…</p>}
+        {!game && error && <p role="alert">{error}</p>}
+        {!game && !error && (
+          <p role="status">
+            {isPregame ? "Player stats will appear at tipoff." : "Loading stats…"}
+          </p>
+        )}
       </div>
 
       <div className="player-shot-chart">
@@ -88,7 +171,7 @@ export default function PlayerGame() {
         ) : (
           <p role="status">
             {current?.error ??
-              (gameId ? "Loading shots…" : "Select a game to view its shots.")}
+              (isPregame ? "Shots will appear after tipoff." : "Loading shots…")}
           </p>
         )}
       </div>

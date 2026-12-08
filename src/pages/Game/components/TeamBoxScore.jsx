@@ -15,11 +15,11 @@ const TeamBoxScore = ({game, team}) => {
 
       <span className="player-box-title">Starters</span>
 
-      <PlayerBoxScore game={game} gameId={game.gameId} homeTeam={team} type={"starters"}/>
+      <PlayerBoxScore homeTeam={team} type="starters" />
 
       <span className="player-box-title">Bench</span>
 
-      <PlayerBoxScore game={game} gameId={game.gameId} homeTeam={team} type={"bench"}/>
+      <PlayerBoxScore homeTeam={team} type="bench" />
     </div>
   )
 }

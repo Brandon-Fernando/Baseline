@@ -1,7 +1,7 @@
 import { PLAYER_STAT_KEY } from "../../data/player";
 import { getGradient } from "../../pages/testGames";
 import PlayerPosition from "./PlayerPosition";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 export function PlayerHeadshot({ playerId, name, width }) {
   return (
@@ -17,7 +17,8 @@ export function PlayerHeadshot({ playerId, name, width }) {
 
 
 
-const PlayerBoxScore = ({game, gameId, homeTeam, type}) => {
+const PlayerBoxScore = ({ homeTeam, type}) => {
+  const { pathname, search } = useLocation();
   
   const starters = (homeTeam?.players ?? []).filter(
     (player) => String(player.starter) === "1"
@@ -38,10 +39,9 @@ const PlayerBoxScore = ({game, gameId, homeTeam, type}) => {
         <div className="roster-rows">
           {players.map((player) => (
             <Link
-              className="roster-stat-wrapper" 
-              key={player}
-              to={`/player/${player.personId}/${player.firstName}-${player.familyName}/${gameId}`}
-              state={{ game }}
+              className="roster-stat-wrapper"
+              key={player.personId}
+              to={`${pathname.replace(/\/$/, "")}/player/${player.personId}${search}`}
             >
               <div className="roster-stat-headshot">
                 <div className="player-headshot-wrapper">

@@ -3,6 +3,7 @@ import CalendarWeek from "./CalendarWeek";
 import FavoriteGames from "./FavoriteGames";
 import GameCard from "./GameCard";
 import { getGameByDate } from "../../testGames";
+import { fetchBoxScore } from "../../Game/data/gameData";
 
 const scoreboardDateFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York",
@@ -24,6 +25,7 @@ const ScoresPage = () => {
 
   useEffect(() => {
     const controller = new AbortController();
+    const { signal } = controller;
     const lastBoxScores = new Map();
     let timeoutId;
 
@@ -32,39 +34,23 @@ const ScoresPage = () => {
     setError(null);
 
     async function refreshLiveGame(game) {
-      if (game.gameStatus !== 2) {
+      if (Number(game.gameStatus) !== 2) {
         lastBoxScores.delete(game.gameId);
         return game;
       }
 
       try {
-        const response = await fetch(
-          `/nba-live/static/json/liveData/boxscore/boxscore_${game.gameId}.json`,
-          { signal: controller.signal }
-        );
-
-        if (!response.ok) {
-          throw new Error(`Box score request failed: ${response.status}`);
-        }
-
-        const { game: boxScore } = await response.json();
-
-        if (
-          boxScore?.homeTeam?.score == null ||
-          boxScore?.awayTeam?.score == null
-        ) {
-          throw new Error("Box score is missing team scores.");
-        }
+        const boxScore = await fetchBoxScore(game.gameId, signal);
+        if (signal.aborted) return game;
 
         lastBoxScores.set(game.gameId, boxScore);
       } catch (error) {
-        if (!controller.signal.aborted) {
-          console.warn(`Could not refresh game ${game.gameId}`, error);
-        }
+        if (signal.aborted) return game;
+
+        console.warn(`Could not refresh game ${game.gameId}`, error);
       }
 
       const boxScore = lastBoxScores.get(game.gameId);
-
       if (!boxScore) return game;
 
       return {
@@ -86,8 +72,7 @@ const ScoresPage = () => {
     async function refreshGames() {
       try {
         const scoreboardGames = await getGameByDate(chosenDate);
-
-        if (controller.signal.aborted) return;
+        if (signal.aborted) return;
 
         const today = scoreboardDateFormatter.format(new Date());
         const updatedGames =
@@ -95,18 +80,21 @@ const ScoresPage = () => {
             ? await Promise.all(scoreboardGames.map(refreshLiveGame))
             : scoreboardGames;
 
-        if (!controller.signal.aborted) {
-          setGames(updatedGames);
-          setError(null);
-        }
+        if (signal.aborted) return;
+
+        setGames(updatedGames);
+        setError(null);
       } catch (error) {
-        if (!controller.signal.aborted) {
-          setError(error.message || "Could not load games.");
+        if (!signal.aborted) {
+          setError(error instanceof Error ? error.message : "Could not load games.");
         }
       } finally {
-        if (!controller.signal.aborted) {
+        if (!signal.aborted) {
           setLoading(false);
-          timeoutId = setTimeout(refreshGames, 15_000);
+
+          if (chosenDate === scoreboardDateFormatter.format(new Date())) {
+            timeoutId = setTimeout(refreshGames, 15_000);
+          }
         }
       }
     }

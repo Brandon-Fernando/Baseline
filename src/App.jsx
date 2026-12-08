@@ -8,6 +8,8 @@ import FavoriteTeam from './pages/FavoriteTeam/FavoriteTeam'
 import Layout from './components/Layout/Layout'
 import Game from './pages/Game/Game'
 import PlayerGame from './pages/Player/PlayerGame'
+import GameContent from './pages/Game/GameContent'
+
 
 function App() {
 
@@ -25,9 +27,13 @@ function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<Home />}/>
 
-        <Route path="/game/:matchup/:gameStatus" element={<Game />} />
+        {/* <Route path="/game/:matchup/:gameStatus" element={<Game />} />
 
-        <Route path="/player/:playerId/:name/:gameId" element={<PlayerGame />}/>
+        <Route path="/player/:playerId/:name/:gameId" element={<PlayerGame />}/> */}
+        <Route path="/game/:matchup/:status" element={<Game />}>
+          <Route index element={<GameContent />} />
+          <Route path="player/:playerId" element={<PlayerGame />} />
+        </Route>
       </Route>
 
       <Route path="favorite-team" element={<FavoriteTeam />}/> 
