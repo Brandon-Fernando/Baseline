@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { teams } from "../../../data/team";
 import { getImg } from "../../../components/FavoriteGame/GameCard";
 import { PlayerHeadshot } from "../../../components/BoxScore/PlayerBoxScore";
+import { Link } from "react-router-dom";
 
 
 const getColor = (teamId) =>
@@ -104,9 +105,11 @@ const BioHeadshot = ({playerId, type}) => {
           <span>{bioStats.weight} lbs</span>
         </div>
 
-        <button className="bio-button">
+        <Link 
+          className="bio-button"
+        >
           full profile
-        </button>
+        </Link>
       </div>
 
       <div className="bio-headshot">

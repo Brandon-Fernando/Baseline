@@ -86,8 +86,19 @@
   border-radius: 50px;
   text-transform: capitalize;
   padding-top: 2px;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  color: black;
+  background-color: white;
+  display: flex;
+  align-content: center;
+  justify-content: center;
+
 }
 
+.bio-button:focus:not(:focus-visible){
+  outline: none;
+}
 
 
 /* SCORE STATS  */
