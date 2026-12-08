@@ -105,11 +105,14 @@ const BioHeadshot = ({playerId, type}) => {
           <span>{bioStats.weight} lbs</span>
         </div>
 
-        <Link 
-          className="bio-button"
-        >
-          full profile
-        </Link>
+        {type === "Game" && (
+          <Link 
+            className="bio-button"
+          >
+            full profile
+          </Link>
+        )}
+        
       </div>
 
       <div className="bio-headshot">

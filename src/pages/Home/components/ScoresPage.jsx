@@ -5,6 +5,70 @@ import GameCard from "./GameCard";
 import { getGameByDate } from "../../testGames";
 import { fetchBoxScore } from "../../Game/data/gameData";
 
+function GameCardSkeleton() {
+  return (
+    <div className="game-card-container" aria-hidden="true">
+      <div className="team-info">
+        <span className="game-skeleton game-skeleton-logo" />
+        <span className="game-skeleton game-skeleton-name" />
+      </div>
+
+      <div className="game-card-status">
+        <span className="game-skeleton game-skeleton-time" />
+        <span className="game-skeleton game-skeleton-label" />
+      </div>
+
+      <div className="team-info">
+        <span className="game-skeleton game-skeleton-logo" />
+        <span className="game-skeleton game-skeleton-name" />
+      </div>
+    </div>
+  );
+}
+
+function ScoresPageSkeleton() {
+  return (
+    <div aria-hidden="true">
+      <div className="favorite-team-card scores-favorite-skeleton">
+        <div className="team-sides">
+          <span className="game-skeleton fav-team-logo" />
+          <span className="game-skeleton game-skeleton-name fav-team-names" />
+        </div>
+
+        <div className="fav-card-time scheduled">
+          <span className="game-skeleton game-skeleton-time" />
+          <span className="game-skeleton game-skeleton-label" />
+        </div>
+
+        <div className="team-sides">
+          <span className="game-skeleton fav-team-logo" />
+          <span className="game-skeleton game-skeleton-name fav-team-names" />
+        </div>
+      </div>
+
+      <div className="week-container">
+        <div className="toggle-week-wrapper">
+          <span className="game-skeleton toggle-week-btn" />
+          <span className="game-skeleton game-skeleton-time" />
+          <span className="game-skeleton toggle-week-btn" />
+        </div>
+
+        <div className="calendar-week-wrapper scores-calendar-skeleton">
+          {Array.from({ length: 7 }, (_, day) => (
+            <span key={day} className="game-skeleton scores-day-skeleton" />
+          ))}
+        </div>
+      </div>
+
+      <div className="games-card-container">
+        {[0, 1, 2].map((slot) => (
+          <GameCardSkeleton key={slot} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 const scoreboardDateFormatter = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/New_York",
 });
@@ -23,6 +87,11 @@ const ScoresPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  const [favoritesLoading, setFavoritesLoading] = useState(true);
+  const [hasLoadedScores, setHasLoadedScores] = useState(false);
+
+  const pageLoading = favoritesLoading || (!hasLoadedScores && loading);
+
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -30,7 +99,6 @@ const ScoresPage = () => {
     let timeoutId;
 
     setGames([]);
-    setLoading(true);
     setError(null);
 
     async function refreshLiveGame(game) {
@@ -91,6 +159,7 @@ const ScoresPage = () => {
       } finally {
         if (!signal.aborted) {
           setLoading(false);
+          setHasLoadedScores(true)
 
           if (chosenDate === scoreboardDateFormatter.format(new Date())) {
             timeoutId = setTimeout(refreshGames, 15_000);
@@ -112,31 +181,44 @@ const ScoresPage = () => {
       (statusOrder[a.gameStatus] ?? 3) - (statusOrder[b.gameStatus] ?? 3)
   );
 
+  function handleDateChange(nextDate) {
+    if (nextDate === chosenDate) return;
+
+    setLoading(true);
+    setError(null);
+    setChosenDate(nextDate);
+  }
+
   return (
-    <div className="scores-page-container">
-      <FavoriteGames />
+    <div className="scores-page-container" aria-busy={pageLoading}>
+      {pageLoading && <ScoresPageSkeleton />}
 
-      <CalendarWeek
-        chosenDate={chosenDate}
-        onDateChange={setChosenDate}
-      />
+      <div hidden={pageLoading}>
+        <FavoriteGames onLoadingChange={setFavoritesLoading} />
 
-      {loading && <p role="status">Loading games…</p>}
-      {error && <p role="alert">{error}</p>}
+        <CalendarWeek
+          chosenDate={chosenDate}
+          onDateChange={handleDateChange}
+        />
 
-      {sortedGames.length > 0 && (
-        <div className="games-card-container">
-          {sortedGames.map((game) => (
-            <GameCard
-              key={game.gameId}
-              game={game}
-              home={game.homeTeam}
-              away={game.awayTeam}
-              chosenDate={chosenDate}
-            />
-          ))}
-        </div>
-      )}
+        {error && <p role="alert">{error}</p>}
+
+        {(loading || sortedGames.length > 0) && (
+          <div className="games-card-container" aria-busy={loading}>
+            {loading
+              ? [0, 1, 2].map((slot) => <GameCardSkeleton key={slot} />)
+              : sortedGames.map((game) => (
+                  <GameCard
+                    key={game.gameId}
+                    game={game}
+                    home={game.homeTeam}
+                    away={game.awayTeam}
+                    chosenDate={chosenDate}
+                  />
+                ))}
+          </div>
+        )}
+      </div>
     </div>
   );
 };

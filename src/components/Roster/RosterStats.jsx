@@ -5,6 +5,7 @@ import { ROSTER_STAT_KEY } from "../../data/player";
 import "./Roster.css";
 import { motion } from "framer-motion";
 import { rosterOptions, springScale } from "../../animations/animations";
+import { Link } from "react-router-dom";
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const MAX_CACHED_TEAMS = 60;
@@ -206,43 +207,48 @@ export default function RosterStats({
 
               return (
                 <motion.div 
-                  className="roster-stat-wrapper" 
+                  // className="roster-stat-wrapper" 
                   key={player.playerId}
                   layout="position"
                   transition={{
                     layout: {type: "spring", stiffness: 360, damping:32}
                   }}
                 >
-                  <div className="roster-stat-headshot">
-                    <div className="player-headshot-wrapper">
-                      <div className="player-headshot">
-                        <PlayerHeadshot playerId={player.playerId} width={70} />
-                      </div>
-                      <div className="player-position">
-                        <PlayerPosition playerId={player.playerId} />
-                      </div>
-                      <div className="player-num">#{player.jerseyNumber}</div>
-                    </div>
-                  </div>
-
-                  <div className="roster-stat-body">
-                    <div className="roster-stat-name">{player.name}</div>
-
-                    <div className="roster-player-stats">
-                      {ROSTER_STAT_KEY.map(({ key, label }) => (
-                        <div className="player-stat-value" key={key}>
-                          <span className="stat-label">{label}</span>
-                          <span className="stat-val">
-                            {isLoading ? (
-                              <span className="stat-spinner" aria-hidden="true" />
-                            ) : (
-                              formatStat(stats?.[key], key)
-                            )}
-                        </span>
+                  <Link 
+                    className="roster-stat-wrapper"
+                    to={`/players/${player.playerId}`}
+                  >
+                    <div className="roster-stat-headshot">
+                      <div className="player-headshot-wrapper">
+                        <div className="player-headshot">
+                          <PlayerHeadshot playerId={player.playerId} width={70} />
                         </div>
-                      ))}
+                        <div className="player-position">
+                          <PlayerPosition playerId={player.playerId} />
+                        </div>
+                        <div className="player-num">#{player.jerseyNumber}</div>
+                      </div>
                     </div>
-                  </div>
+
+                    <div className="roster-stat-body">
+                      <div className="roster-stat-name">{player.name}</div>
+
+                      <div className="roster-player-stats">
+                        {ROSTER_STAT_KEY.map(({ key, label }) => (
+                          <div className="player-stat-value" key={key}>
+                            <span className="stat-label">{label}</span>
+                            <span className="stat-val">
+                              {isLoading ? (
+                                <span className="stat-spinner" aria-hidden="true" />
+                              ) : (
+                                formatStat(stats?.[key], key)
+                              )}
+                          </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </Link>
                 </motion.div>
               );
             })}

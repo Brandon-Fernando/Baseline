@@ -109,6 +109,9 @@ import BioHeadshot from "./components/BioHeadshot";
 import ScoreStats from "./components/ScoreStats";
 import ShotChart, { getGameActions } from "./components/ShotChart";
 import "./Player.css";
+import { motion } from "framer-motion";
+import { staggerContainer, staggerChildren } from "../../animations/animations";
+import PlayerPBP from "./components/PlayerPBP";
 
 export default function PlayerGame() {
   const { playerId } = useParams();
@@ -144,13 +147,20 @@ export default function PlayerGame() {
 
   const current = playByPlay?.gameId === gameId ? playByPlay : null;
 
-  return (
-    <div className="player-game-container">
-      <div className="player-headshot-bio">
-        <BioHeadshot playerId={playerId} type="Game" />
-      </div>
+  console.log(game)
 
-      <div className="player-score-stats">
+  return (
+    <motion.div 
+      className="player-game-container"
+      variants={staggerContainer}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.div variants={staggerChildren} className="player-headshot-bio">
+        <BioHeadshot playerId={playerId} type="Game" />
+      </motion.div>
+
+      <motion.div variants={staggerChildren} className="player-score-stats">
         {game && <ScoreStats game={game} playerId={playerId} />}
         {game && error && <p role="status">Couldn’t refresh stats. Retrying…</p>}
         {!game && error && <p role="alert">{error}</p>}
@@ -159,9 +169,9 @@ export default function PlayerGame() {
             {isPregame ? "Player stats will appear at tipoff." : "Loading stats…"}
           </p>
         )}
-      </div>
+      </motion.div>
 
-      <div className="player-shot-chart">
+      <motion.div variants={staggerChildren} className="player-shot-chart">
         {current?.actions ? (
           <ShotChart
             key={`${gameId}-${playerId}`}
@@ -174,7 +184,11 @@ export default function PlayerGame() {
               (isPregame ? "Shots will appear after tipoff." : "Loading shots…")}
           </p>
         )}
-      </div>
-    </div>
+      </motion.div>
+
+      <motion.div variants={staggerChildren} className="player-game-pbp">
+        {current && <PlayerPBP actions={current.actions} playerId={playerId} home={game.homeTeam} away={game.awayTeam}/>}
+      </motion.div>
+    </motion.div>
   );
 }

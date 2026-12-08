@@ -5,7 +5,7 @@ import GameCarousel from "../../../components/GameCarousel/GameCarousel";
 
 
 
-const FavoriteGames = () => {
+const FavoriteGames = ({onLoadingChange}) => {
   const navigate = useNavigate();
 
   const [teamIds] = useState(() =>
@@ -37,21 +37,25 @@ const FavoriteGames = () => {
           setError(error.message);
         }
       } finally {
-        if (!cancelled) {
-          timer = setTimeout(loadGames, 15_000);
-        }
+      if (!cancelled) {
+        onLoadingChange?.(false);
+        timer = setTimeout(loadGames, 15_000);
       }
     }
+  }
 
-    if (teamIds.length > 0) {
-      loadGames();
-    }
+  if (teamIds.length > 0) {
+    onLoadingChange?.(true);
+    loadGames();
+  } else {
+    onLoadingChange?.(false);
+  }
 
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [teamIds]);
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+  };
+}, [teamIds, onLoadingChange]);
 
   if (teamIds.length === 0) {
     return (

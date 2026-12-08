@@ -17,7 +17,7 @@ const personalFoulTypes = new Set([
   "loose ball",
 ]);
 
-function buildPlaySubtitles(plays) {
+export function buildPlaySubtitles(plays) {
   const statsByPlayer = new Map();
   const subtitleByAction = new Map();
   const personalFoulTypes = new Set([

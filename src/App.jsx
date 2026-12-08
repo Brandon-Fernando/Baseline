@@ -9,6 +9,8 @@ import Layout from './components/Layout/Layout'
 import Game from './pages/Game/Game'
 import PlayerGame from './pages/Player/PlayerGame'
 import GameContent from './pages/Game/GameContent'
+import PlayerProfile from './pages/Player/PlayerProfile'
+
 
 
 function App() {
@@ -30,6 +32,8 @@ function App() {
         {/* <Route path="/game/:matchup/:gameStatus" element={<Game />} />
 
         <Route path="/player/:playerId/:name/:gameId" element={<PlayerGame />}/> */}
+        <Route path="/players/:playerId" element={<PlayerProfile />} />
+
         <Route path="/game/:matchup/:status" element={<Game />}>
           <Route index element={<GameContent />} />
           <Route path="player/:playerId" element={<PlayerGame />} />
