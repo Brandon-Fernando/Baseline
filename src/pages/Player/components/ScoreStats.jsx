@@ -1,9 +1,10 @@
 import { getImg } from "../../../components/FavoriteGame/GameCard";
+import { PLAYER_STAT_KEY } from "../../../data/player";
 import { formatGameClock } from "../../testGames";
 
 
 
-const ScoreStats = ({game}) => {
+const ScoreStats = ({game, playerId}) => {
   const home = game?.homeTeam;
   const away = game?.awayTeam;
   const temp = [1, 2, 3, 4, 5, 3, 4, 3, 4, 3, 2]
@@ -11,6 +12,11 @@ const ScoreStats = ({game}) => {
   if (!home || !away) return <p>Game score unavailable.</p>;
 
   const clock = formatGameClock(game.gameClock);
+  
+  const player = [...(home.players ?? []), ...(away.players ?? [])].find(
+    (entry) => String(entry.personId) === String(playerId)
+  );
+  
   
 
   return(
@@ -70,8 +76,14 @@ const ScoreStats = ({game}) => {
 
       {/* STATS  */}
       <div className="stats-grid">
-        {temp.map((t) => (
-          <div className="stat-grid-box">
+        {PLAYER_STAT_KEY.map((stat, index) => (
+          <div className="stat-grid-box" key={index}>
+            <span className="stat-grid-title">{stat.label}</span>
+            <span className="stat-grid-val">
+              {stat.render
+                ? stat.render(player.statistics ?? {})
+                : player.statistics?.[stat.key] ?? "—"}
+            </span>
           </div>
         ))}
       </div>

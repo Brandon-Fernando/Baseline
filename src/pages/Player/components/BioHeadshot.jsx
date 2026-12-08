@@ -7,7 +7,7 @@ import { PlayerHeadshot } from "../../../components/BoxScore/PlayerBoxScore";
 const getColor = (teamId) =>
   teams.find((team) => String(team.id) === String(teamId))?.color;
 
-const BioHeadshot = ({playerId}) => {
+const BioHeadshot = ({playerId, type}) => {
   const [bioStats, setBioStats] = useState(null);
 
   useEffect(() => {
@@ -88,7 +88,7 @@ const BioHeadshot = ({playerId}) => {
       />
 
       {/* BIO INFO  */}
-      <div className="bio-info">
+      <div className={`bio-info ${type}`}>
         <img src={getImg(bioStats)} alt="team" className="bio-logo"/>
         
         <div className="bio-flname-wrapper">
@@ -103,6 +103,10 @@ const BioHeadshot = ({playerId}) => {
 
           <span>{bioStats.weight} lbs</span>
         </div>
+
+        <button className="bio-button">
+          full profile
+        </button>
       </div>
 
       <div className="bio-headshot">
